@@ -1,0 +1,212 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { createClient } from "@supabase/supabase-js";
+import {
+  Home, Building2, Archive, History, LockKeyhole, Plus, Search, MapPin,
+  Ruler, BedDouble, Bath, Car, Waves, Sun, Pencil, Trash2, X, ExternalLink,
+  LogOut, ImagePlus, ChevronRight, LayoutDashboard, Menu
+} from "lucide-react";
+import "./style.css";
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
+
+const starter = {
+  id: "demo-001", code: "001", title: "Casa no Villas Park 1", type: "Casa",
+  neighborhood: "Villas Park 1", city: "Vespasiano", state: "MG",
+  price: 1900000, built_area: 278, bedrooms: 3, bathrooms: 5, parking: 6,
+  features: ["Piscina", "Energia solar"], details: "",
+  commercial_conditions: "", drive_url: "", status: "active",
+  image_url: "/casa-villas-park.webp", created_at: new Date().toISOString()
+};
+
+function money(v) {
+  return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+}
+function App() {
+  const [items, setItems] = useState([]);
+  const [tab, setTab] = useState("active");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [session, setSession] = useState(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const configured = !!supabase;
+
+  useEffect(() => {
+    if (!configured) { setItems([starter]); return; }
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    loadItems();
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  async function loadItems() {
+    const { data, error } = await supabase.from("properties").select("*").order("created_at", { ascending: false });
+    if (error) { setNotice("Não foi possível carregar os imóveis: " + error.message); return; }
+    setItems(data || []);
+    if (!data?.length) setItems([starter]);
+  }
+
+  const visible = useMemo(() => items.filter(x =>
+    x.status === tab && [x.title, x.neighborhood, x.city, x.code].join(" ").toLowerCase().includes(query.toLowerCase())
+  ), [items, tab, query]);
+
+  async function signIn(e) {
+    e.preventDefault(); setBusy(true); setNotice("");
+    if (!configured) { setNotice("Configure o Supabase seguindo o README antes de ativar a administração."); setBusy(false); return; }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) setNotice("Não foi possível entrar. Confira seu e-mail e senha.");
+    else { setLoginOpen(false); setEmail(""); setPassword(""); }
+  }
+  async function signOut() { await supabase.auth.signOut(); setSession(null); setEditing(null); }
+  async function saveProperty(form, file) {
+    setBusy(true); setNotice("");
+    let image_url = form.image_url || "";
+    if (file && configured) {
+      const ext = file.name.split(".").pop();
+      const path = `${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("property-photos").upload(path, file, { upsert: false });
+      if (upErr) { setNotice("Erro ao enviar foto: " + upErr.message); setBusy(false); return; }
+      image_url = supabase.storage.from("property-photos").getPublicUrl(path).data.publicUrl;
+    } else if (file && !configured) {
+      image_url = URL.createObjectURL(file);
+    }
+    const payload = {
+      ...form, image_url, price: Number(form.price || 0),
+      built_area: Number(form.built_area || 0), bedrooms: Number(form.bedrooms || 0),
+      bathrooms: Number(form.bathrooms || 0), parking: Number(form.parking || 0),
+      features: (form.features_text || "").split(",").map(s => s.trim()).filter(Boolean)
+    };
+    delete payload.features_text;
+    if (!configured) {
+      const next = form.id ? items.map(x => x.id === form.id ? { ...payload, id: form.id } : x) : [...items, { ...payload, id: crypto.randomUUID(), code: String(items.length + 1).padStart(3, "0"), created_at: new Date().toISOString() }];
+      setItems(next); setEditing(null); setBusy(false); setNotice("Prévia salva neste navegador. Configure o Supabase para salvar e compartilhar os dados online."); return;
+    }
+    const { error } = form.id
+      ? await supabase.from("properties").update(payload).eq("id", form.id)
+      : await supabase.from("properties").insert(payload);
+    setBusy(false);
+    if (error) { setNotice("Erro ao salvar: " + error.message); return; }
+    setEditing(null); await loadItems(); setNotice("Imóvel salvo com sucesso.");
+  }
+  async function changeStatus(item, status) {
+    if (!configured) { setItems(items.map(x => x.id === item.id ? { ...x, status } : x)); return; }
+    const { error } = await supabase.from("properties").update({ status }).eq("id", item.id);
+    if (error) setNotice(error.message); else loadItems();
+  }
+  async function deleteItem(item) {
+    if (!confirm(`Excluir ${item.title}? Essa ação não poderá ser desfeita.`)) return;
+    if (!configured) { setItems(items.filter(x => x.id !== item.id)); setSelected(null); return; }
+    const { error } = await supabase.from("properties").delete().eq("id", item.id);
+    if (error) setNotice(error.message); else { setSelected(null); loadItems(); }
+  }
+
+  const activeCount = items.filter(x => x.status === "active").length;
+  const inactiveCount = items.filter(x => x.status === "inactive").length;
+
+  return <div className="app-shell">
+    <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
+      <div className="brand"><div className="brand-mark"><Building2 size={22}/></div><div><b>CATÁLOGO</b><span>PORTFÓLIO DE IMÓVEIS</span></div></div>
+      <div className="nav-label">MENU PRINCIPAL</div>
+      <button className={`nav-item ${tab === "active" ? "selected" : ""}`} onClick={() => {setTab("active");setSelected(null);setMenuOpen(false)}}><LayoutDashboard size={18}/> Painel inicial</button>
+      <button className={`nav-item ${tab === "active" ? "selected" : ""}`} onClick={() => {setTab("active");setSelected(null);setMenuOpen(false)}}><Home size={18}/> Imóveis ativos <span className="nav-count">{activeCount}</span></button>
+      <button className={`nav-item ${tab === "inactive" ? "selected" : ""}`} onClick={() => {setTab("inactive");setSelected(null);setMenuOpen(false)}}><Archive size={18}/> Imóveis inativos <span className="nav-count">{inactiveCount}</span></button>
+      <div className="sidebar-bottom">
+        {session && <div className="admin-state">Administração desbloqueada</div>}
+        <button className="nav-item admin-link" onClick={() => session ? signOut() : setLoginOpen(true)}>
+          {session ? <LogOut size={18}/> : <LockKeyhole size={18}/>}
+          {session ? "Sair da administração" : "Administração / Meu acesso"}
+        </button>
+        <small>CATÁLOGO DE CONSULTA</small>
+      </div>
+    </aside>
+
+    <main className="main">
+      <header className="topbar">
+        <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}><Menu/></button>
+        <div><span className="eyebrow">PORTFÓLIO IMOBILIÁRIO</span><h1>{selected ? "Detalhes do imóvel" : tab === "active" ? "Imóveis disponíveis" : "Imóveis inativos"}</h1></div>
+        <div className="top-actions">
+          {session && <button className="primary-btn" onClick={() => setEditing({})}><Plus size={17}/> Novo imóvel</button>}
+          {session && <button className="avatar" title="Administração">A</button>}
+        </div>
+      </header>
+
+      {!selected ? <>
+        <section className="stats">
+          <div className="stat-card"><span>IMÓVEIS ATIVOS</span><strong>{activeCount}</strong><small>Disponíveis para consulta</small></div>
+          <div className="stat-card"><span>IMÓVEIS INATIVOS</span><strong>{inactiveCount}</strong><small>Arquivados no catálogo</small></div>
+          <div className="stat-card"><span>TOTAL CADASTRADO</span><strong>{items.length}</strong><small>Todos os registros</small></div>
+        </section>
+        <section className="list-head">
+          <div><h2>{tab === "active" ? "Portfólio ativo" : "Histórico de imóveis"}</h2><p>{tab === "active" ? "Consulte os imóveis disponíveis." : "Imóveis que não estão mais disponíveis."}</p></div>
+          <div className="search"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por imóvel, condomínio ou cidade"/></div>
+        </section>
+        {notice && <div className="notice">{notice}<button onClick={() => setNotice("")}><X size={15}/></button></div>}
+        <section className="property-grid">
+          {visible.map(item => <article className="property-card" key={item.id} onClick={() => setSelected(item)}>
+            <div className="photo-wrap"><img src={item.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={item.title}/><span className="code">IMÓVEL {item.code}</span><span className={`status ${item.status}`}>{item.status === "active" ? "ATIVO" : "INATIVO"}</span></div>
+            <div className="property-info"><div className="type">{item.type || "Imóvel"}</div><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.neighborhood} • {item.city}/{item.state}</p><strong className="price">{money(item.price)}</strong><div className="mini-specs">{item.built_area > 0 && <span><Ruler size={14}/>{item.built_area} m²</span>}{item.bedrooms > 0 && <span><BedDouble size={14}/>{item.bedrooms} quartos</span>}{item.parking > 0 && <span><Car size={14}/>{item.parking} vagas</span>}</div><div className="card-foot"><span>Ver detalhes</span><ChevronRight size={17}/></div></div>
+          </article>)}
+          {!visible.length && <div className="empty"><Building2 size={34}/><b>Nenhum imóvel encontrado</b><span>Quando houver novos cadastros, eles aparecerão aqui.</span></div>}
+        </section>
+      </> : <section className="detail-page">
+        <button className="back-link" onClick={() => setSelected(null)}>← Voltar ao catálogo</button>
+        <div className="detail-hero"><img src={selected.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={selected.title}/><div><span className="eyebrow">IMÓVEL {selected.code}</span><h2>{selected.title}</h2><p><MapPin size={16}/>{selected.neighborhood} • {selected.city}/{selected.state}</p><strong>{money(selected.price)}</strong><span className={`status ${selected.status}`}>{selected.status === "active" ? "ATIVO" : "INATIVO"}</span></div></div>
+        <div className="detail-columns"><div className="detail-box"><h3>Características</h3><div className="spec-grid"><span><Ruler/>{selected.built_area || "—"} m² construídos</span><span><BedDouble/>{selected.bedrooms || "—"} quartos</span><span><Bath/>{selected.bathrooms || "—"} banheiros</span><span><Car/>{selected.parking || "—"} vagas</span></div><h3>Detalhes do imóvel</h3><p>{selected.details || "Nenhum detalhe adicional informado."}</p><h3>Condições comerciais</h3><p>{selected.commercial_conditions || "Condições comerciais não informadas."}</p><div className="feature-list">{(selected.features || []).map(f => <span key={f}>{f}</span>)}</div></div><aside className="detail-box side-box"><h3>Documentos e links</h3>{selected.drive_url ? <a className="drive-link" href={selected.drive_url} target="_blank" rel="noreferrer">Abrir pasta no Google Drive <ExternalLink size={15}/></a> : <p>Link do Drive ainda não cadastrado.</p>}{session && <div className="admin-tools"><button className="outline-btn" onClick={() => setEditing(selected)}><Pencil size={16}/> Editar imóvel</button><button className="outline-btn" onClick={() => changeStatus(selected, selected.status === "active" ? "inactive" : "active")}>{selected.status === "active" ? "Mover para inativos" : "Reativar imóvel"}</button><button className="danger-btn" onClick={() => deleteItem(selected)}><Trash2 size={16}/> Excluir cadastro</button></div>}</aside></div>
+      </section>}
+      <footer>CATÁLOGO DE IMÓVEIS <span>•</span> Consulta de portfólio</footer>
+    </main>
+
+    {loginOpen && <div className="modal-backdrop" onClick={() => setLoginOpen(false)}><form className="modal login-modal" onSubmit={signIn} onClick={e => e.stopPropagation()}><button type="button" className="close" onClick={() => setLoginOpen(false)}><X/></button><div className="modal-icon"><LockKeyhole/></div><h2>Administração</h2><p>Acesso restrito aos responsáveis pelo catálogo.</p><label>E-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>Senha<input type="password" required value={password} onChange={e => setPassword(e.target.value)}/></label><button className="primary-btn full" disabled={busy}>{busy ? "Entrando..." : "Entrar"}</button>{notice && <div className="notice">{notice}</div>}</form></div>}
+
+    {editing && <PropertyForm initial={editing} busy={busy} onClose={() => setEditing(null)} onSave={saveProperty}/>}
+  </div>;
+}
+
+function PropertyForm({ initial, busy, onClose, onSave }) {
+  const [form, setForm] = useState({
+    id: initial.id || null, code: initial.code || "", title: initial.title || "",
+    type: initial.type || "Casa", neighborhood: initial.neighborhood || "",
+    city: initial.city || "", state: initial.state || "MG", price: initial.price || "",
+    built_area: initial.built_area || "", bedrooms: initial.bedrooms || "",
+    bathrooms: initial.bathrooms || "", parking: initial.parking || "",
+    status: initial.status || "active", details: initial.details || "",
+    commercial_conditions: initial.commercial_conditions || "", drive_url: initial.drive_url || "",
+    image_url: initial.image_url || "", features_text: (initial.features || []).join(", ")
+  });
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(initial.image_url || "");
+  const set = (k,v) => setForm(p => ({...p,[k]:v}));
+  function submit(e) { e.preventDefault(); onSave(form, file); }
+  return <div className="modal-backdrop"><form className="modal property-modal" onSubmit={submit}>
+    <button type="button" className="close" onClick={onClose}><X/></button><span className="eyebrow">ÁREA ADMINISTRATIVA</span><h2>{form.id ? "Editar imóvel" : "Cadastrar novo imóvel"}</h2>
+    <div className="form-grid">
+      <label className="wide">Nome para exibição<input required value={form.title} onChange={e=>set("title",e.target.value)} placeholder="Ex.: Casa no Villas Park 1"/></label>
+      <label>Tipo<select value={form.type} onChange={e=>set("type",e.target.value)}>{["Casa","Lote","Apartamento","Cobertura","Loja","Sala comercial","Terreno","Outro"].map(x=><option>{x}</option>)}</select></label>
+      <label>Situação<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label>
+      <label>Condomínio / bairro<input value={form.neighborhood} onChange={e=>set("neighborhood",e.target.value)}/></label>
+      <label>Cidade<input value={form.city} onChange={e=>set("city",e.target.value)}/></label>
+      <label>Estado<input value={form.state} onChange={e=>set("state",e.target.value)}/></label>
+      <label>Valor de venda (R$)<input type="number" min="0" step="1000" value={form.price} onChange={e=>set("price",e.target.value)}/></label>
+      <label>Área construída (m²)<input type="number" min="0" value={form.built_area} onChange={e=>set("built_area",e.target.value)}/></label>
+      <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)}/></label>
+      <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)}/></label>
+      <label>Vagas de garagem<input type="number" min="0" value={form.parking} onChange={e=>set("parking",e.target.value)}/></label>
+      <label className="wide">Diferenciais (separados por vírgula)<input value={form.features_text} onChange={e=>set("features_text",e.target.value)} placeholder="Piscina, energia solar..."/></label>
+      <label className="wide">Detalhes do imóvel<textarea rows="3" value={form.details} onChange={e=>set("details",e.target.value)} placeholder="Descreva os ambientes, acabamentos e outras características."/></label>
+      <label className="wide">Condições comerciais<textarea rows="3" value={form.commercial_conditions} onChange={e=>set("commercial_conditions",e.target.value)} placeholder="Parceria, divisão de entrada, financiamento bancário etc."/></label>
+      <label className="wide">Link da pasta do Google Drive<input type="url" value={form.drive_url} onChange={e=>set("drive_url",e.target.value)} placeholder="https://drive.google.com/..."/></label>
+      <label className="wide upload-label"><ImagePlus size={18}/> Foto principal<input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];setFile(f);if(f)setPreview(URL.createObjectURL(f));}}/>{preview && <img className="upload-preview" src={preview} alt="Prévia da foto"/>}</label>
+    </div>
+    <div className="modal-actions"><button type="button" className="outline-btn" onClick={onClose}>Cancelar</button><button className="primary-btn" disabled={busy}>{busy ? "Salvando..." : "Salvar imóvel"}</button></div>
+  </form></div>;
+}
+createRoot(document.getElementById("root")).render(<App/>);
