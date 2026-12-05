@@ -78,3 +78,148 @@ footer span{color:#765638}
 .login-modal label,.form-grid label{color:#51483e;font-size:12px}
 .modal input,.modal select,.modal textarea{font-size:13px;color:#30271f;border-color:#dcd1c2}
 @media(max-width:720px){.nav-item{font-size:14px}.stat-card span{font-size:9px}.stat-card small{font-size:10px}.mini-specs{font-size:12px}}
+
+
+/* Identidade Azevedo — terracota, areia e preto */
+:root{
+  --az-terracotta:#a85f49;
+  --az-terracotta-dark:#824735;
+  --az-ink:#211e1b;
+  --az-muted:#766d64;
+  --az-line:#e8d9cf;
+  --az-paper:#fbf8f5;
+}
+html,body,#root,.app-shell,.main{background:var(--az-paper)!important;color:var(--az-ink)}
+.sidebar{
+  background:rgba(255,253,250,.88);
+  border-right:1px solid rgba(168,95,73,.20);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+.brand-logo-frame{
+  background:#fff;
+  border:1px solid rgba(168,95,73,.28);
+  border-radius:3px;
+  box-shadow:0 8px 24px rgba(55,35,25,.045);
+}
+.brand-caption b{color:var(--az-ink);letter-spacing:2.3px}
+.brand-caption span{color:var(--az-terracotta);letter-spacing:1.45px}
+.nav-label,.eyebrow{color:var(--az-terracotta)}
+.nav-item{color:#62584f;transition:background .25s ease,color .25s ease,transform .25s ease}
+.nav-item svg{color:var(--az-terracotta)}
+.nav-item.selected{
+  color:var(--az-ink);
+  background:rgba(168,95,73,.09);
+  box-shadow:inset 2px 0 var(--az-terracotta);
+}
+.nav-item:hover{background:rgba(168,95,73,.08);transform:translateX(2px)}
+.nav-count{background:#f1e6df;color:var(--az-terracotta-dark)}
+.admin-link{border-top:1px solid var(--az-line)}
+.admin-state{background:#edf1e9;color:#496447}
+.main{max-width:1680px}
+.topbar{border-bottom:1px solid var(--az-line)}
+.topbar h1,.list-head h2,.property-info h3,.detail-hero h2,.detail-box h3{
+  color:var(--az-ink);
+  letter-spacing:-.25px;
+}
+.topbar h1{font-size:29px}
+.stats{gap:18px}
+.stat-card{
+  border:1px solid var(--az-line);
+  border-radius:3px;
+  background:rgba(255,255,255,.78);
+  box-shadow:0 8px 28px rgba(53,35,25,.035);
+  transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease;
+}
+.stat-card:hover{transform:translateY(-3px);border-color:rgba(168,95,73,.42);box-shadow:0 12px 30px rgba(53,35,25,.07)}
+.stat-card span,.type{color:var(--az-terracotta)}
+.search{
+  border:1px solid #e2d2c8;
+  border-radius:3px;
+  background:rgba(255,255,255,.82);
+  color:var(--az-terracotta);
+}
+.search:focus-within{border-color:var(--az-terracotta);box-shadow:0 0 0 3px rgba(168,95,73,.09)}
+.property-grid{gap:22px}
+.property-card{
+  border:1px solid var(--az-line);
+  border-radius:3px;
+  background:#fff;
+  box-shadow:0 8px 26px rgba(53,35,25,.035);
+  animation:az-rise .65s both;
+  transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease;
+}
+.property-card:hover{
+  transform:translateY(-5px);
+  border-color:rgba(168,95,73,.48);
+  box-shadow:0 18px 38px rgba(53,35,25,.11);
+}
+.property-card:nth-child(2){animation-delay:.07s}
+.property-card:nth-child(3){animation-delay:.14s}
+.property-card:nth-child(4){animation-delay:.21s}
+.photo-wrap{background:#eee7e1;overflow:hidden}
+.photo-wrap img{transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .5s ease}
+.property-card:hover .photo-wrap img{transform:scale(1.045);filter:saturate(1.04)}
+.code{background:rgba(255,252,248,.91);color:var(--az-terracotta-dark);backdrop-filter:blur(8px)}
+.status{backdrop-filter:blur(8px)}
+.property-info{padding:21px}
+.property-info h3{font-size:20px;line-height:1.25}
+.location{color:var(--az-muted)}
+.location svg,.mini-specs svg{color:var(--az-terracotta)}
+.price{color:var(--az-terracotta-dark);font-weight:600}
+.card-foot{color:var(--az-terracotta-dark);border-top:1px solid #f0e7e1}
+.detail-page{animation:az-fade .45s ease both}
+.detail-hero,.detail-box{
+  border:1px solid var(--az-line);
+  border-radius:3px;
+  box-shadow:0 8px 26px rgba(53,35,25,.035);
+}
+.detail-hero{background:rgba(255,255,255,.88)}
+.detail-hero img{border-radius:2px}
+.detail-hero strong{color:var(--az-terracotta-dark)}
+.spec-grid svg{color:var(--az-terracotta)}
+.feature-list span{
+  background:#f7eee9;
+  color:var(--az-terracotta-dark);
+  border:1px solid #ead5ca;
+  border-radius:2px;
+}
+.drive-link,.back-link{color:var(--az-terracotta-dark)}
+.primary-btn{
+  background:var(--az-terracotta-dark);
+  border-radius:3px;
+  transition:background .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+.primary-btn:hover{
+  background:#673b2d;
+  transform:translateY(-1px);
+  box-shadow:0 7px 18px rgba(130,71,53,.18);
+}
+.outline-btn{border-radius:3px;border-color:#d8c2b7;color:var(--az-terracotta-dark)}
+.danger-btn{border-radius:3px}
+.notice{background:#f5ebe5;color:#754333;border:1px solid #ead6cc;border-radius:3px}
+footer{border-top:1px solid var(--az-line);color:#7b7068}
+footer strong{color:var(--az-ink)}
+footer span{color:var(--az-terracotta)}
+.modal-backdrop{background:rgba(28,23,20,.58);backdrop-filter:blur(5px)}
+.modal{
+  border:1px solid rgba(168,95,73,.2);
+  border-radius:4px;
+  box-shadow:0 26px 90px rgba(20,15,12,.24);
+  animation:az-modal .28s ease both;
+}
+.modal-icon{background:#f7eee9;color:var(--az-terracotta-dark);border-radius:3px}
+.modal input,.modal select,.modal textarea{border-radius:3px}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--az-terracotta);box-shadow:0 0 0 3px rgba(168,95,73,.08)}
+.upload-label{border-color:#d9bdb0;background:#fdfaf8}
+@keyframes az-rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes az-fade{from{opacity:0}to{opacity:1}}
+@keyframes az-modal{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:720px){
+  .sidebar{background:rgba(255,253,250,.96);backdrop-filter:blur(18px)}
+  .topbar h1{font-size:23px}
+  .property-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
