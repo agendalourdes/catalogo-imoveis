@@ -63,10 +63,17 @@ function App() {
   async function signIn(e) {
     e.preventDefault(); setBusy(true); setNotice("");
     if (!configured) { setNotice("Configure o Supabase seguindo o README antes de ativar a administração."); setBusy(false); return; }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (error) setNotice("Não foi possível entrar. Confira seu e-mail e senha.");
-    else { setLoginOpen(false); setEmail(""); setPassword(""); }
+    if (error) {
+      setNotice("Não foi possível entrar. Confira seu e-mail e senha.");
+    } else if (data.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
+      await supabase.auth.signOut();
+      setNotice("Este e-mail não tem autorização para administrar o catálogo.");
+    } else {
+      setLoginOpen(false); setEmail(""); setPassword("");
+      setNotice("");
+    }
   }
   async function signOut() { await supabase.auth.signOut(); setSession(null); setEditing(null); }
   async function saveProperty(form, file) {
