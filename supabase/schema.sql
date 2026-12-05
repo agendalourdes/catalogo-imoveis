@@ -23,54 +23,75 @@ create table if not exists public.properties (
 
 alter table public.properties enable row level security;
 
--- Qualquer visitante pode consultar os imóveis, mas não alterar.
+-- Recria as políticas para que somente o e-mail administrador possa alterar dados.
+drop policy if exists "Public can read properties" on public.properties;
+drop policy if exists "Authenticated admins can insert properties" on public.properties;
+drop policy if exists "Authenticated admins can update properties" on public.properties;
+drop policy if exists "Authenticated admins can delete properties" on public.properties;
+
 create policy "Public can read properties"
 on public.properties for select
 to anon, authenticated
 using (true);
 
--- Somente usuários autenticados podem cadastrar, editar e excluir.
-create policy "Authenticated admins can insert properties"
+create policy "Only catalog admin can insert properties"
 on public.properties for insert
 to authenticated
-with check (true);
+with check ((auth.jwt() ->> 'email') = 'thagcs404@gmail.com');
 
-create policy "Authenticated admins can update properties"
+create policy "Only catalog admin can update properties"
 on public.properties for update
 to authenticated
-using (true)
-with check (true);
+using ((auth.jwt() ->> 'email') = 'thagcs404@gmail.com')
+with check ((auth.jwt() ->> 'email') = 'thagcs404@gmail.com');
 
-create policy "Authenticated admins can delete properties"
+create policy "Only catalog admin can delete properties"
 on public.properties for delete
 to authenticated
-using (true);
+using ((auth.jwt() ->> 'email') = 'thagcs404@gmail.com');
 
--- Bucket público para fotos de imóveis.
+-- Bucket público para exibir fotos; somente o administrador pode enviar, alterar ou excluir.
 insert into storage.buckets (id, name, public)
 values ('property-photos', 'property-photos', true)
-on conflict (id) do nothing;
+on conflict (id) do update set public = true;
+
+drop policy if exists "Public can view property photos" on storage.objects;
+drop policy if exists "Authenticated admins can upload property photos" on storage.objects;
+drop policy if exists "Authenticated admins can update property photos" on storage.objects;
+drop policy if exists "Authenticated admins can delete property photos" on storage.objects;
 
 create policy "Public can view property photos"
 on storage.objects for select
 to anon, authenticated
 using (bucket_id = 'property-photos');
 
-create policy "Authenticated admins can upload property photos"
+create policy "Only catalog admin can upload property photos"
 on storage.objects for insert
 to authenticated
-with check (bucket_id = 'property-photos');
+with check (
+  bucket_id = 'property-photos'
+  and (auth.jwt() ->> 'email') = 'thagcs404@gmail.com'
+);
 
-create policy "Authenticated admins can update property photos"
+create policy "Only catalog admin can update property photos"
 on storage.objects for update
 to authenticated
-using (bucket_id = 'property-photos')
-with check (bucket_id = 'property-photos');
+using (
+  bucket_id = 'property-photos'
+  and (auth.jwt() ->> 'email') = 'thagcs404@gmail.com'
+)
+with check (
+  bucket_id = 'property-photos'
+  and (auth.jwt() ->> 'email') = 'thagcs404@gmail.com'
+);
 
-create policy "Authenticated admins can delete property photos"
+create policy "Only catalog admin can delete property photos"
 on storage.objects for delete
 to authenticated
-using (bucket_id = 'property-photos');
+using (
+  bucket_id = 'property-photos'
+  and (auth.jwt() ->> 'email') = 'thagcs404@gmail.com'
+);
 
 -- Primeiro imóvel-modelo. A foto enviada pode ser carregada pelo formulário após configurar o projeto.
 insert into public.properties
