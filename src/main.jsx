@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   Home, Building2, Archive, History, LockKeyhole, Plus, Search, MapPin,
   Ruler, BedDouble, Bath, Car, Waves, Sun, Pencil, Trash2, X, ExternalLink,
-  LogOut, ImagePlus, ChevronRight, LayoutDashboard, Menu
+  LogOut, ImagePlus, ChevronRight, Menu
 } from "lucide-react";
 import "./style.css";
 
@@ -128,7 +128,6 @@ function App() {
     <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
       <div className="brand"><div className="brand-mark"><Building2 size={22}/></div><div><b>CATÁLOGO</b><span>PORTFÓLIO DE IMÓVEIS</span></div></div>
       <div className="nav-label">MENU PRINCIPAL</div>
-      <button className={`nav-item ${tab === "active" ? "selected" : ""}`} onClick={() => {setTab("active");setSelected(null);setMenuOpen(false)}}><LayoutDashboard size={18}/> Painel inicial</button>
       <button className={`nav-item ${tab === "active" ? "selected" : ""}`} onClick={() => {setTab("active");setSelected(null);setMenuOpen(false)}}><Home size={18}/> Imóveis ativos <span className="nav-count">{activeCount}</span></button>
       <button className={`nav-item ${tab === "inactive" ? "selected" : ""}`} onClick={() => {setTab("inactive");setSelected(null);setMenuOpen(false)}}><Archive size={18}/> Imóveis inativos <span className="nav-count">{inactiveCount}</span></button>
       <div className="sidebar-bottom">
