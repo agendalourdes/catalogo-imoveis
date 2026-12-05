@@ -226,3 +226,92 @@ footer span{color:var(--az-terracotta)}
 
 /* Mantém contraste para a versão clara da marca em SVG */
 .brand-logo-frame{background:#211e1b;border:1px solid rgba(168,95,73,.38)}
+
+/* Ajuste de identidade conforme a papelaria: preto, branco e terracota discreto */
+:root{
+  --az-terracotta:#98604d;
+  --az-terracotta-dark:#794936;
+  --az-ink:#24211e;
+  --az-paper:#fcfbf9;
+  --az-line:#ded8d1;
+}
+html,body,#root,.app-shell,.main{background:#fcfbf9!important;color:var(--az-ink)}
+.brand{
+  position:fixed;top:0;left:0;right:0;width:100%;height:88px;
+  z-index:35;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+  gap:22px;padding:10px 34px;margin:0;
+  background:#171614;border-bottom:2px solid var(--az-terracotta);
+}
+.brand-logo-frame{
+  width:190px;height:62px;flex:0 0 190px;padding:7px 10px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+.brand-logo-frame img{max-width:100%;max-height:100%;object-fit:contain}
+.brand-caption b{color:#fff;font-size:14px;letter-spacing:2.5px}
+.brand-caption span{color:#d1b3a4;font-size:9px;letter-spacing:1.7px}
+.sidebar{
+  padding:108px 18px 20px;
+  background:#fff;
+  border-right:1px solid #e6e1dc;
+  backdrop-filter:none;
+}
+.main{padding:88px 42px 0;background:#fcfbf9!important}
+.topbar{height:100px;border-bottom:1px solid var(--az-line)}
+.topbar h1{color:#292521}
+.eyebrow,.nav-label{color:var(--az-terracotta)}
+.nav-item{color:#57514b}
+.nav-item svg{color:var(--az-terracotta)}
+.nav-item.selected{background:#f1efec;color:#292521;box-shadow:inset 2px 0 var(--az-terracotta)}
+.nav-item:hover{background:#f5f3f0}
+.nav-count{background:#efede9;color:#665044}
+.admin-link{border-top-color:#e8e3de}
+.brand-logo-frame{outline:0}
+.stats{display:none!important}
+.list-head{margin-top:34px;margin-bottom:22px}
+.total-count{
+  display:inline-flex;margin-top:12px;padding:6px 10px;
+  border-left:2px solid var(--az-terracotta);
+  background:#f3f1ee;color:#6d6259;font-size:11px;letter-spacing:.15px;
+}
+.property-card,.stat-card,.detail-hero,.detail-box{border-color:#e4dfd9;box-shadow:0 5px 18px rgba(30,25,20,.035)}
+.property-card{border-radius:2px}
+.property-card:hover{border-color:#c9b4a8;box-shadow:0 13px 28px rgba(30,25,20,.08)}
+.photo-wrap{background:#efede9}
+.type,.price,.card-foot,.drive-link,.back-link{color:var(--az-terracotta-dark)}
+.location,.mini-specs{color:#69635d}
+.feature-list span{background:#f3f0ed;color:#704b3c;border:1px solid #e4d8d1}
+.search{background:#fff;border-color:#ded8d1;color:var(--az-terracotta)}
+.search:focus-within{border-color:var(--az-terracotta);box-shadow:0 0 0 2px rgba(152,96,77,.08)}
+.primary-btn{background:#292522;border-radius:2px}
+.primary-btn:hover{background:#4a3b34}
+.outline-btn{border-radius:2px;border-color:#d6cec6;color:#51463f}
+.notice{background:#f4f0ec;color:#654a3d;border:1px solid #e6dcd5}
+footer{border-top-color:#e4dfd9}
+.modal-backdrop{background:rgba(25,22,19,.55);backdrop-filter:blur(3px)}
+.modal{border-radius:3px;border-color:#e5d9d1}
+.modal-icon{background:#f3efeb;color:var(--az-terracotta-dark)}
+@media(max-width:1050px){
+  .main{padding-left:25px;padding-right:25px}
+}
+@media(max-width:720px){
+  .brand{height:78px;padding:8px 16px;gap:12px}
+  .brand-logo-frame{width:142px;height:54px;flex-basis:142px;padding:5px}
+  .brand-caption b{font-size:11px;letter-spacing:1.6px}
+  .brand-caption span{font-size:7px;letter-spacing:1px}
+  .sidebar{top:78px;bottom:0;left:-270px;width:252px;padding:24px 18px 20px;z-index:36}
+  .sidebar.open{left:0}
+  .main{padding:78px 16px 0}
+  .topbar{height:88px;padding-left:43px;gap:8px}
+  .topbar h1{font-size:21px}
+  .mobile-menu{
+    display:grid;place-items:center;position:fixed;z-index:45;
+    top:101px;left:13px;width:38px;height:38px;
+    border:1px solid #e2d9d2;border-radius:2px;
+    background:#fff;color:#292521;box-shadow:0 3px 12px rgba(0,0,0,.07);
+  }
+  .list-head{margin-top:25px}
+  .total-count{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .property-card,.property-card:hover,.nav-item{transition:none!important}
+}
