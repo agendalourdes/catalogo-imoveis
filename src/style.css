@@ -14,3 +14,67 @@ html, body, #root, .app-shell, .main { background-color: #fff !important; color-
 .brand-caption span{display:block;font-size:8px;letter-spacing:1.25px;color:#a48755;margin-top:5px}
 .brand-mark{display:none}
 footer strong{color:#262522;letter-spacing:1.6px;font-weight:700}
+
+
+/* Refinamento de contraste: tons quentes, leitura confortável e detalhes evidentes */
+:root{color:#30271f;background:#faf8f4}
+html,body,#root,.app-shell,.main{background-color:#faf8f4!important;color:#30271f}
+.sidebar{background:#fffdfa;border-right-color:#e5ddd0}
+.nav-item{color:#51483e;font-size:14px;font-weight:600;padding:14px 13px;border-radius:10px}
+.nav-item svg{color:#765638;width:19px;height:19px;stroke-width:2.1}
+.nav-item.selected{background:#eee5d8;color:#382719;box-shadow:inset 3px 0 #765638}
+.nav-item:hover{background:#f3ece2;color:#382719}
+.nav-count{background:#e5d8c5;color:#513b27;font-size:12px;font-weight:700}
+.nav-label{color:#795b3b;font-size:11px}
+.admin-link{color:#493727;border-top-color:#e9dfd1}
+.admin-link svg{color:#765638}
+.admin-state{color:#386346;font-size:11px;font-weight:700;background:#e7efe7;border-radius:7px;margin:0 5px 7px;padding:9px 10px}
+.sidebar-bottom small{color:#756b5e;font-size:10px}
+.brand-caption b{color:#29231e}
+.brand-caption span{color:#765638;font-size:9px;font-weight:700}
+.eyebrow{color:#765638;font-size:11px}
+.topbar{border-bottom-color:#e6ded2}
+.topbar h1{color:#30271f}
+.stats{gap:18px}
+.stat-card{background:#fff;border-color:#e8dfd2;box-shadow:0 3px 12px #4b38200a}
+.stat-card span{color:#765638;font-size:10px}
+.stat-card strong{color:#30271f}
+.stat-card small{color:#71685e;font-size:12px}
+.list-head h2{color:#30271f}
+.list-head p{color:#6e655b;font-size:13px}
+.search{background:#fff;border-color:#ded3c3;color:#765638}
+.search input{font-size:13px}
+.property-card{border-color:#e7ded1;box-shadow:0 3px 14px #4b38200a}
+.property-card:hover{box-shadow:0 12px 28px #4b382018}
+.code{background:#fffaf0ed;color:#563b23;font-size:10px}
+.status{font-size:10px;padding:7px 9px}
+.status.active{background:#e3eee4;color:#285b37}
+.status.inactive{background:#eee8df;color:#65594b}
+.property-info{padding:19px}
+.type{color:#765638;font-size:11px}
+.property-info h3{color:#30271f;font-size:19px}
+.location{color:#665e55;font-size:12px}
+.location svg{color:#765638;flex-shrink:0}
+.price{color:#694522;font-size:20px;font-weight:700}
+.mini-specs{color:#51483e;font-size:12px;gap:14px}
+.mini-specs svg{color:#765638;width:16px;height:16px;stroke-width:2.1}
+.card-foot{color:#694522;font-size:12px;font-weight:700;border-top-color:#e9e0d4}
+.detail-hero,.detail-box{background:#fff;border-color:#e7ded1}
+.detail-hero h2,.detail-box h3{color:#30271f}
+.detail-hero p{color:#5f574e;font-size:13px}
+.detail-hero strong{color:#694522}
+.spec-grid span{color:#51483e;font-size:13px}
+.spec-grid svg{color:#765638;stroke-width:2.1}
+.detail-box p{color:#5f574e;font-size:13px}
+.feature-list span{background:#eee5d8;color:#513820;border:1px solid #dfcfb9;font-size:12px;font-weight:700;padding:8px 13px}
+.drive-link,.back-link{color:#694522;font-weight:700}
+.primary-btn{background:#694522;color:#fff;font-size:13px}
+.primary-btn:hover{background:#4f341c}
+.outline-btn{border-color:#cdbda8;color:#513b27;background:#fffdfa}
+.notice{background:#f1e8da;color:#513b27;font-size:12px}
+footer{color:#71675c;border-top-color:#e6ded2;font-size:10px}
+footer span{color:#765638}
+.modal-icon{background:#eee5d8;color:#694522}
+.login-modal label,.form-grid label{color:#51483e;font-size:12px}
+.modal input,.modal select,.modal textarea{font-size:13px;color:#30271f;border-color:#dcd1c2}
+@media(max-width:720px){.nav-item{font-size:14px}.stat-card span{font-size:9px}.stat-card small{font-size:10px}.mini-specs{font-size:12px}}
