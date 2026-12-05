@@ -213,6 +213,7 @@ function PropertyForm({ initial, busy, onClose, onSave }) {
     <button type="button" className="close" onClick={onClose}><X/></button><span className="eyebrow">ÁREA ADMINISTRATIVA</span><h2>{form.id ? "Editar imóvel" : "Cadastrar novo imóvel"}</h2>
     <div className="form-grid">
       <label className="wide">Nome para exibição<input required value={form.title} onChange={e=>set("title",e.target.value)} placeholder="Ex.: Casa no Villas Park 1"/></label>
+      <label className="wide upload-label"><ImagePlus size={18}/> Foto principal<input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];setFile(f);if(f)setPreview(URL.createObjectURL(f));}}/>{preview && <img className="upload-preview" src={preview} alt="Prévia da foto"/>}</label>
       <label>Tipo<select value={form.type} onChange={e=>set("type",e.target.value)}>{["Casa","Lote","Apartamento","Cobertura","Loja","Sala comercial","Terreno","Outro"].map(x=><option>{x}</option>)}</select></label>
       <label>Situação<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label>
       <label>Condomínio / bairro<input value={form.neighborhood} onChange={e=>set("neighborhood",e.target.value)}/></label>
@@ -229,7 +230,6 @@ function PropertyForm({ initial, busy, onClose, onSave }) {
       <label className="wide">Detalhes do imóvel<textarea rows="3" value={form.details} onChange={e=>set("details",e.target.value)} placeholder="Descreva os ambientes, acabamentos e outras características."/></label>
       <label className="wide">Condições comerciais<textarea rows="3" value={form.commercial_conditions} onChange={e=>set("commercial_conditions",e.target.value)} placeholder="Parceria, divisão de entrada, financiamento bancário etc."/></label>
       <label className="wide">Link da pasta do Google Drive<input type="url" value={form.drive_url} onChange={e=>set("drive_url",e.target.value)} placeholder="https://drive.google.com/..."/></label>
-      <label className="wide upload-label"><ImagePlus size={18}/> Foto principal<input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];setFile(f);if(f)setPreview(URL.createObjectURL(f));}}/>{preview && <img className="upload-preview" src={preview} alt="Prévia da foto"/>}</label>
     </div>
     <div className="modal-actions"><button type="button" className="outline-btn" onClick={onClose}>Cancelar</button><button className="primary-btn" disabled={busy}>{busy ? "Salvando..." : "Salvar imóvel"}</button></div>
   </form></div>;
