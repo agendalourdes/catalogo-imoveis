@@ -10,6 +10,7 @@ import "./style.css";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const ADMIN_EMAIL = "thagcs404@gmail.com";
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 const starter = {
@@ -38,9 +39,10 @@ function App() {
   const [notice, setNotice] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const configured = !!supabase;
+  const isAdmin = session?.user?.email?.toLowerCase() === ADMIN_EMAIL;
 
   useEffect(() => {
-    if (!configured) { setItems([starter]); return; }
+    if (!configured) { setNotice("O catálogo está temporariamente indisponível. A configuração do banco de dados precisa ser verificada."); return; }
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     loadItems();
@@ -51,7 +53,7 @@ function App() {
     const { data, error } = await supabase.from("properties").select("*").order("created_at", { ascending: false });
     if (error) { setNotice("Não foi possível carregar os imóveis: " + error.message); return; }
     setItems(data || []);
-    if (!data?.length) setItems([starter]);
+
   }
 
   const visible = useMemo(() => items.filter(x =>
@@ -68,6 +70,7 @@ function App() {
   }
   async function signOut() { await supabase.auth.signOut(); setSession(null); setEditing(null); }
   async function saveProperty(form, file) {
+    if (!isAdmin) { setNotice("Apenas o administrador autorizado pode cadastrar ou editar imóveis."); return; }
     setBusy(true); setNotice("");
     let image_url = form.image_url || "";
     if (file && configured) {
@@ -98,11 +101,13 @@ function App() {
     setEditing(null); await loadItems(); setNotice("Imóvel salvo com sucesso.");
   }
   async function changeStatus(item, status) {
+    if (!isAdmin) { setNotice("Apenas o administrador autorizado pode alterar imóveis."); return; }
     if (!configured) { setItems(items.map(x => x.id === item.id ? { ...x, status } : x)); return; }
     const { error } = await supabase.from("properties").update({ status }).eq("id", item.id);
     if (error) setNotice(error.message); else loadItems();
   }
   async function deleteItem(item) {
+    if (!isAdmin) { setNotice("Apenas o administrador autorizado pode excluir imóveis."); return; }
     if (!confirm(`Excluir ${item.title}? Essa ação não poderá ser desfeita.`)) return;
     if (!configured) { setItems(items.filter(x => x.id !== item.id)); setSelected(null); return; }
     const { error } = await supabase.from("properties").delete().eq("id", item.id);
@@ -120,10 +125,10 @@ function App() {
       <button className={`nav-item ${tab === "active" ? "selected" : ""}`} onClick={() => {setTab("active");setSelected(null);setMenuOpen(false)}}><Home size={18}/> Imóveis ativos <span className="nav-count">{activeCount}</span></button>
       <button className={`nav-item ${tab === "inactive" ? "selected" : ""}`} onClick={() => {setTab("inactive");setSelected(null);setMenuOpen(false)}}><Archive size={18}/> Imóveis inativos <span className="nav-count">{inactiveCount}</span></button>
       <div className="sidebar-bottom">
-        {session && <div className="admin-state">Administração desbloqueada</div>}
-        <button className="nav-item admin-link" onClick={() => session ? signOut() : setLoginOpen(true)}>
-          {session ? <LogOut size={18}/> : <LockKeyhole size={18}/>}
-          {session ? "Sair da administração" : "Administração / Meu acesso"}
+        {isAdmin && <div className="admin-state">Administração desbloqueada</div>}
+        <button className="nav-item admin-link" onClick={() => isAdmin ? signOut() : setLoginOpen(true)}>
+          {isAdmin ? <LogOut size={18}/> : <LockKeyhole size={18}/> }
+          {isAdmin ? "Sair da administração" : "Administração / Meu acesso"}
         </button>
         <small>CATÁLOGO DE CONSULTA</small>
       </div>
@@ -134,8 +139,8 @@ function App() {
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}><Menu/></button>
         <div><span className="eyebrow">PORTFÓLIO IMOBILIÁRIO</span><h1>{selected ? "Detalhes do imóvel" : tab === "active" ? "Imóveis disponíveis" : "Imóveis inativos"}</h1></div>
         <div className="top-actions">
-          {session && <button className="primary-btn" onClick={() => setEditing({})}><Plus size={17}/> Novo imóvel</button>}
-          {session && <button className="avatar" title="Administração">A</button>}
+          {isAdmin && <button className="primary-btn" onClick={() => setEditing({})}><Plus size={17}/> Novo imóvel</button>}
+          {isAdmin && <button className="avatar" title="Administração">A</button>}
         </div>
       </header>
 
@@ -160,7 +165,7 @@ function App() {
       </> : <section className="detail-page">
         <button className="back-link" onClick={() => setSelected(null)}>← Voltar ao catálogo</button>
         <div className="detail-hero"><img src={selected.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={selected.title}/><div><span className="eyebrow">IMÓVEL {selected.code}</span><h2>{selected.title}</h2><p><MapPin size={16}/>{selected.neighborhood} • {selected.city}/{selected.state}</p><strong>{money(selected.price)}</strong><span className={`status ${selected.status}`}>{selected.status === "active" ? "ATIVO" : "INATIVO"}</span></div></div>
-        <div className="detail-columns"><div className="detail-box"><h3>Características</h3><div className="spec-grid"><span><Ruler/>{selected.built_area || "—"} m² construídos</span><span><BedDouble/>{selected.bedrooms || "—"} quartos</span><span><Bath/>{selected.bathrooms || "—"} banheiros</span><span><Car/>{selected.parking || "—"} vagas</span></div><h3>Detalhes do imóvel</h3><p>{selected.details || "Nenhum detalhe adicional informado."}</p><h3>Condições comerciais</h3><p>{selected.commercial_conditions || "Condições comerciais não informadas."}</p><div className="feature-list">{(selected.features || []).map(f => <span key={f}>{f}</span>)}</div></div><aside className="detail-box side-box"><h3>Documentos e links</h3>{selected.drive_url ? <a className="drive-link" href={selected.drive_url} target="_blank" rel="noreferrer">Abrir pasta no Google Drive <ExternalLink size={15}/></a> : <p>Link do Drive ainda não cadastrado.</p>}{session && <div className="admin-tools"><button className="outline-btn" onClick={() => setEditing(selected)}><Pencil size={16}/> Editar imóvel</button><button className="outline-btn" onClick={() => changeStatus(selected, selected.status === "active" ? "inactive" : "active")}>{selected.status === "active" ? "Mover para inativos" : "Reativar imóvel"}</button><button className="danger-btn" onClick={() => deleteItem(selected)}><Trash2 size={16}/> Excluir cadastro</button></div>}</aside></div>
+        <div className="detail-columns"><div className="detail-box"><h3>Características</h3><div className="spec-grid"><span><Ruler/>{selected.built_area || "—"} m² construídos</span><span><BedDouble/>{selected.bedrooms || "—"} quartos</span><span><Bath/>{selected.bathrooms || "—"} banheiros</span><span><Car/>{selected.parking || "—"} vagas</span></div><h3>Detalhes do imóvel</h3><p>{selected.details || "Nenhum detalhe adicional informado."}</p><h3>Condições comerciais</h3><p>{selected.commercial_conditions || "Condições comerciais não informadas."}</p><div className="feature-list">{(selected.features || []).map(f => <span key={f}>{f}</span>)}</div></div><aside className="detail-box side-box"><h3>Documentos e links</h3>{selected.drive_url ? <a className="drive-link" href={selected.drive_url} target="_blank" rel="noreferrer">Abrir pasta no Google Drive <ExternalLink size={15}/></a> : <p>Link do Drive ainda não cadastrado.</p>}{isAdmin && <div className="admin-tools"><button className="outline-btn" onClick={() => setEditing(selected)}><Pencil size={16}/> Editar imóvel</button><button className="outline-btn" onClick={() => changeStatus(selected, selected.status === "active" ? "inactive" : "active")}>{selected.status === "active" ? "Mover para inativos" : "Reativar imóvel"}</button><button className="danger-btn" onClick={() => deleteItem(selected)}><Trash2 size={16}/> Excluir cadastro</button></div>}</aside></div>
       </section>}
       <footer>CATÁLOGO DE IMÓVEIS <span>•</span> Consulta de portfólio</footer>
     </main>
