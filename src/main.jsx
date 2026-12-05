@@ -14,7 +14,7 @@ const ADMIN_EMAIL = "thagcs404@gmail.com";
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 const starter = {
-  id: "demo-001", code: "001", title: "Casa no Villas Park 1", type: "Casa", street_address: "",
+  id: "demo-001", code: "001", title: "Casa no Villas Park 1", type: "Casa", street_address: "", postal_code: "",
   neighborhood: "Villas Park 1", city: "Vespasiano", state: "MG",
   price: 1900000, built_area: 278, bedrooms: 3, bathrooms: 5, parking: 6,
   features: ["Piscina", "Energia solar"], details: "",
@@ -59,7 +59,7 @@ function App() {
   }
 
   const visible = useMemo(() => items.filter(x =>
-    x.status === tab && [x.title, x.street_address, x.neighborhood, x.city, x.code].join(" ").toLowerCase().includes(query.toLowerCase())
+    x.status === tab && [x.title, x.street_address, x.postal_code, x.neighborhood, x.city, x.code].join(" ").toLowerCase().includes(query.toLowerCase())
   ), [items, tab, query]);
 
   async function signIn(e) {
@@ -169,7 +169,7 @@ function App() {
       {!selected ? <>
         <section className="list-head">
           <div><h2>{tab === "active" ? "Portfólio ativo" : "Histórico de imóveis"}</h2><p>{tab === "active" ? "Consulte os imóveis disponíveis." : "Imóveis que não estão mais disponíveis."}</p><span className="total-count">{items.length} imóveis cadastrados no catálogo</span></div>
-          <div className="search"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por imóvel, condomínio ou cidade"/></div>
+          <div className="search"><Search size={17}/><input list="property-suggestions" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por imóvel, condomínio, endereço ou cidade"/><datalist id="property-suggestions">{[...new Set(items.flatMap(x=>[x.title,x.neighborhood,x.city,x.street_address].filter(Boolean)))].map(v=><option key={v} value={v}/>)}</datalist></div>
         </section>
         {notice && <div className="notice">{notice}<button onClick={() => setNotice("")}><X size={15}/></button></div>}
         <section className="property-grid">
@@ -197,7 +197,7 @@ function App() {
 function PropertyForm({ initial, busy, onClose, onSave }) {
   const [form, setForm] = useState({
     id: initial.id || null, code: initial.code || "", title: initial.title || "",
-    type: initial.type || "Casa", street_address: initial.street_address || "", neighborhood: initial.neighborhood || "",
+    type: initial.type || "Casa", street_address: initial.street_address || "", postal_code: initial.postal_code || "", neighborhood: initial.neighborhood || "",
     city: initial.city || "", state: initial.state || "MG", price: initial.price || "",
     built_area: initial.built_area || "", bedrooms: initial.bedrooms || "",
     bathrooms: initial.bathrooms || "", parking: initial.parking || "",
@@ -216,6 +216,7 @@ function PropertyForm({ initial, busy, onClose, onSave }) {
       <label>Tipo<select value={form.type} onChange={e=>set("type",e.target.value)}>{["Casa","Lote","Apartamento","Cobertura","Loja","Sala comercial","Terreno","Outro"].map(x=><option>{x}</option>)}</select></label>
       <label>Situação<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label>
       <label>Condomínio / bairro<input value={form.neighborhood} onChange={e=>set("neighborhood",e.target.value)}/></label>
+      <label>CEP<input inputMode="numeric" maxLength="9" value={form.postal_code} onChange={e=>set("postal_code",e.target.value.replace(/[^0-9-]/g,"").slice(0,9))} onBlur={async()=>{const cep=form.postal_code.replace(/\D/g,"");if(cep.length!==8)return;try{const r=await fetch(`https://viacep.com.br/ws/${cep}/json/`);const d=await r.json();if(!d.erro){setForm(p=>({...p,street_address:p.street_address||d.logradouro||"",neighborhood:d.bairro||p.neighborhood,city:d.localidade||p.city,state:d.uf||p.state}));}}catch(e){}}} placeholder="00000-000"/></label>
       <label className="wide">Rua e número<input value={form.street_address} onChange={e=>set("street_address",e.target.value)} placeholder="Ex.: Rua das Flores, 123 - casa 2"/></label>
       <label>Cidade<input value={form.city} onChange={e=>set("city",e.target.value)}/></label>
       <label>Estado<input value={form.state} onChange={e=>set("state",e.target.value)}/></label>
