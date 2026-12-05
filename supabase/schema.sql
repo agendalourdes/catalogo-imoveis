@@ -1,4 +1,7 @@
--- Execute este script no SQL Editor do seu projeto Supabase.
+-- Execute este bloco inteiro no SQL Editor do Supabase.
+-- O bloco DO faz o editor receber uma única instrução SQL.
+DO $catalog_setup$
+BEGIN
 create table if not exists public.properties (
   id uuid primary key default gen_random_uuid(),
   code text unique,
@@ -100,3 +103,6 @@ values
 ('001', 'Casa no Villas Park 1', 'Casa', 'Villas Park 1', 'Vespasiano', 'MG',
  1900000, 278, 3, 5, 6, '["Piscina","Energia solar"]'::jsonb, '', '', '', '/casa-villas-park.webp', 'active')
 on conflict (code) do nothing;
+
+END;
+$catalog_setup$;
