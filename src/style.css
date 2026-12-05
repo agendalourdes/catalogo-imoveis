@@ -315,3 +315,9 @@ footer{border-top-color:#e4dfd9}
 @media(prefers-reduced-motion:reduce){
   .property-card,.property-card:hover,.nav-item{transition:none!important}
 }
+
+@media(max-width:720px){
+  /* Dá espaço para o botão de fechar sem cobrir o título do menu */
+  .sidebar{padding-top:72px!important}
+  .sidebar .nav-label{padding-top:12px}
+}
