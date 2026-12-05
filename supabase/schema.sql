@@ -12,7 +12,7 @@ create table if not exists public.properties (
   bedrooms integer default 0,
   bathrooms integer default 0,
   parking integer default 0,
-  features text[] default '{}',
+  features jsonb not null default '[]'::jsonb,
   details text default '',
   commercial_conditions text default '',
   drive_url text default '',
@@ -98,5 +98,5 @@ insert into public.properties
 (code, title, type, neighborhood, city, state, price, built_area, bedrooms, bathrooms, parking, features, details, commercial_conditions, drive_url, image_url, status)
 values
 ('001', 'Casa no Villas Park 1', 'Casa', 'Villas Park 1', 'Vespasiano', 'MG',
- 1900000, 278, 3, 5, 6, array['Piscina','Energia solar'], '', '', '', '/casa-villas-park.webp', 'active')
+ 1900000, 278, 3, 5, 6, '["Piscina","Energia solar"]'::jsonb, '', '', '', '/casa-villas-park.webp', 'active')
 on conflict (code) do nothing;
