@@ -16,7 +16,7 @@ A tela pública é somente para consulta. As alterações são protegidas por au
 
 ## Configuração
 1. Crie um projeto em https://supabase.com.
-2. No Supabase, abra **SQL Editor**, cole e execute `supabase/schema.sql`.
+2. No Supabase, abra **SQL Editor**, cole e execute o conteúdo atualizado de `supabase/schema.sql`. Se o projeto já foi configurado, execute o script novamente para aplicar as políticas de segurança atualizadas.
 3. Em **Authentication > Users**, crie os usuários administradores com e-mail e senha.
 4. Copie a URL do projeto e a chave `anon`/publishable em **Project Settings > API**.
 5. Faça uma cópia de `.env.example` com o nome `.env` e preencha:
@@ -33,7 +33,7 @@ A tela pública é somente para consulta. As alterações são protegidas por au
 Depois de configurar o Supabase e entrar na Administração, abra o Imóvel 001, edite o cadastro e selecione a foto principal que você enviou. A imagem será enviada ao bucket `property-photos`.
 
 ## Observações
-- O protótipo sem configuração Supabase mostra o imóvel modelo em modo de demonstração no navegador. As alterações locais não são compartilhadas com outras pessoas.
+- Sem as variáveis do Supabase, o catálogo não carrega dados reais nem permite administração. Configure o Supabase para compartilhar os imóveis online.
 - Para o catálogo real compartilhado por link, configure o Supabase antes de publicar.
 - O link do Drive é opcional e pode ser preenchido depois.
 - O bucket de fotos é público para que as imagens apareçam no catálogo público. Não envie documentos particulares ou dados pessoais sensíveis para esse bucket.
