@@ -33,6 +33,8 @@ function App() {
   const [editing, setEditing] = useState(null);
   const [session, setSession] = useState(null);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,7 +46,7 @@ function App() {
   useEffect(() => {
     if (!configured) { setNotice("O catálogo está temporariamente indisponível. A configuração do banco de dados precisa ser verificada."); return; }
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    const { data: listener } = supabase.auth.onAuthStateChange((event, s) => { setSession(s); if (event === "PASSWORD_RECOVERY") { setLoginOpen(false); setRecoveryOpen(true); setNotice(""); } });
     loadItems();
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -74,6 +76,20 @@ function App() {
       setLoginOpen(false); setEmail(""); setPassword("");
       setNotice("");
     }
+  }
+  async function sendPasswordRecovery() {
+    if (!email) { setNotice("Digite primeiro o e-mail autorizado para receber o link de recuperação."); return; }
+    setBusy(true); setNotice("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    setBusy(false);
+    setNotice(error ? "Não foi possível enviar o e-mail de recuperação. Verifique a configuração do acesso." : "Se esse e-mail estiver cadastrado, você receberá um link para criar uma nova senha. Confira também o spam.");
+  }
+  async function saveNewPassword(e) {
+    e.preventDefault(); setBusy(true); setNotice("");
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setBusy(false);
+    if (error) setNotice("Não foi possível salvar a nova senha. Tente novamente.");
+    else { setRecoveryOpen(false); setNewPassword(""); setNotice("Senha atualizada! Agora toque em Administração / Meu acesso para entrar."); }
   }
   async function signOut() { await supabase.auth.signOut(); setSession(null); setEditing(null); }
   async function saveProperty(form, file) {
@@ -176,7 +192,8 @@ function App() {
       <footer><strong>IMÓVEIS AZEVEDO</strong><span>•</span> Excelência em cada escolha</footer>
     </main>
 
-    {loginOpen && <div className="modal-backdrop" onClick={() => setLoginOpen(false)}><form className="modal login-modal" onSubmit={signIn} onClick={e => e.stopPropagation()}><button type="button" className="close" onClick={() => setLoginOpen(false)}><X/></button><div className="modal-icon"><LockKeyhole/></div><h2>Administração</h2><p>Acesso restrito aos responsáveis pelo catálogo.</p><label>E-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>Senha<input type="password" required value={password} onChange={e => setPassword(e.target.value)}/></label><button className="primary-btn full" disabled={busy}>{busy ? "Entrando..." : "Entrar"}</button>{notice && <div className="notice">{notice}</div>}</form></div>}
+    {loginOpen && <div className="modal-backdrop" onClick={() => setLoginOpen(false)}><form className="modal login-modal" onSubmit={signIn} onClick={e => e.stopPropagation()}><button type="button" className="close" onClick={() => setLoginOpen(false)}><X/></button><div className="modal-icon"><LockKeyhole/></div><h2>Administração</h2><p>Acesso restrito aos responsáveis pelo catálogo.</p><label>E-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>Senha<input type="password" required value={password} onChange={e => setPassword(e.target.value)}/></label><button className="primary-btn full" disabled={busy}>{busy ? "Entrando..." : "Entrar"}</button><button type="button" className="text-btn" onClick={sendPasswordRecovery} disabled={busy}>Esqueci minha senha</button>{notice && <div className="notice">{notice}</div>}</form></div>}
+    {recoveryOpen && <div className="modal-backdrop"><form className="modal login-modal" onSubmit={saveNewPassword}><div className="modal-icon"><LockKeyhole/></div><h2>Crie uma nova senha</h2><p>Escolha uma senha nova para administrar o catálogo.</p><label>Nova senha<input type="password" minLength="6" required value={newPassword} onChange={e => setNewPassword(e.target.value)}/></label><button className="primary-btn full" disabled={busy}>{busy ? "Salvando..." : "Salvar nova senha"}</button>{notice && <div className="notice">{notice}</div>}</form></div>}
 
     {editing && <PropertyForm initial={editing} busy={busy} onClose={() => setEditing(null)} onSave={saveProperty}/>}
   </div>;
