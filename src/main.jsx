@@ -145,7 +145,7 @@ function App() {
       <div className="brand"><div className="brand-logo-frame"><img src="https://imoveis-azevedo.vercel.app/logo-azevedo.svg" alt="Imóveis Azevedo" onError={e => { e.currentTarget.style.display = "none"; }}/></div><div className="brand-caption"><b>IMÓVEIS AZEVEDO</b><span>EXCELÊNCIA EM CADA ESCOLHA</span></div></div>
       <div className="nav-label">MENU PRINCIPAL</div>
       <button className={`nav-item ${tab === "active" ? "selected" : ""}`} onClick={() => {setTab("active");setSelected(null);setMenuOpen(false)}}><Home size={18}/> Imóveis ativos <span className="nav-count">{activeCount}</span></button>
-      <button className={`nav-item ${tab === "inactive" ? "selected" : ""}`} onClick={() => {setTab("inactive");setSelected(null);setMenuOpen(false)}}><Archive size={18}/> Imóveis inativos <span className="nav-count">{inactiveCount}</span></button>
+      <button className={`nav-item ${tab === "inactive" ? "selected" : ""}`} onClick={() => {setTab("inactive");setSelected(null);setMenuOpen(false)}}><History size={18}/> Histórico de imóveis <span className="nav-count">{inactiveCount}</span></button>
       <div className="sidebar-bottom">
         {isAdmin && <div className="admin-state">Administração desbloqueada</div>}
         <button className="nav-item admin-link" onClick={() => isAdmin ? signOut() : setLoginOpen(true)}>
@@ -158,8 +158,8 @@ function App() {
 
     <main className="main">
       <header className="topbar">
-        <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}><Menu/></button>
-        <div><span className="eyebrow">PORTFÓLIO IMOBILIÁRIO</span><h1>{selected ? "Detalhes do imóvel" : tab === "active" ? "Imóveis disponíveis" : "Imóveis inativos"}</h1></div>
+        <button className="mobile-menu" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
+        <div><span className="eyebrow">PORTFÓLIO IMOBILIÁRIO</span><h1>{selected ? "Detalhes do imóvel" : tab === "active" ? "Imóveis disponíveis" : "Histórico de imóveis"}</h1></div>
         <div className="top-actions">
           {isAdmin && <button className="primary-btn" onClick={() => setEditing({})}><Plus size={17}/> Novo imóvel</button>}
           {isAdmin && <button className="avatar" title="Administração">A</button>}
@@ -167,13 +167,8 @@ function App() {
       </header>
 
       {!selected ? <>
-        <section className="stats">
-          <div className="stat-card"><span>IMÓVEIS ATIVOS</span><strong>{activeCount}</strong><small>Disponíveis para consulta</small></div>
-          <div className="stat-card"><span>IMÓVEIS INATIVOS</span><strong>{inactiveCount}</strong><small>Arquivados no catálogo</small></div>
-          <div className="stat-card"><span>TOTAL CADASTRADO</span><strong>{items.length}</strong><small>Todos os registros</small></div>
-        </section>
         <section className="list-head">
-          <div><h2>{tab === "active" ? "Portfólio ativo" : "Histórico de imóveis"}</h2><p>{tab === "active" ? "Consulte os imóveis disponíveis." : "Imóveis que não estão mais disponíveis."}</p></div>
+          <div><h2>{tab === "active" ? "Portfólio ativo" : "Histórico de imóveis"}</h2><p>{tab === "active" ? "Consulte os imóveis disponíveis." : "Imóveis que não estão mais disponíveis."}</p><span className="total-count">{items.length} imóveis cadastrados no catálogo</span></div>
           <div className="search"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por imóvel, condomínio ou cidade"/></div>
         </section>
         {notice && <div className="notice">{notice}<button onClick={() => setNotice("")}><X size={15}/></button></div>}
