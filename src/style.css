@@ -223,3 +223,6 @@ footer span{color:var(--az-terracotta)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+/* Mantém contraste para a versão clara da marca em SVG */
+.brand-logo-frame{background:#211e1b;border:1px solid rgba(168,95,73,.38)}
