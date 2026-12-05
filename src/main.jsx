@@ -14,7 +14,7 @@ const ADMIN_EMAIL = "thagcs404@gmail.com";
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 const starter = {
-  id: "demo-001", code: "001", title: "Casa no Villas Park 1", type: "Casa",
+  id: "demo-001", code: "001", title: "Casa no Villas Park 1", type: "Casa", street_address: "",
   neighborhood: "Villas Park 1", city: "Vespasiano", state: "MG",
   price: 1900000, built_area: 278, bedrooms: 3, bathrooms: 5, parking: 6,
   features: ["Piscina", "Energia solar"], details: "",
@@ -59,7 +59,7 @@ function App() {
   }
 
   const visible = useMemo(() => items.filter(x =>
-    x.status === tab && [x.title, x.neighborhood, x.city, x.code].join(" ").toLowerCase().includes(query.toLowerCase())
+    x.status === tab && [x.title, x.street_address, x.neighborhood, x.city, x.code].join(" ").toLowerCase().includes(query.toLowerCase())
   ), [items, tab, query]);
 
   async function signIn(e) {
@@ -181,7 +181,7 @@ function App() {
         </section>
       </> : <section className="detail-page">
         <button className="back-link" onClick={() => setSelected(null)}>← Voltar ao catálogo</button>
-        <div className="detail-hero"><img src={selected.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={selected.title}/><div><span className="eyebrow">IMÓVEL {selected.code}</span><h2>{selected.title}</h2><p><MapPin size={16}/>{selected.neighborhood} • {selected.city}/{selected.state}</p><strong>{money(selected.price)}</strong><span className={`status ${selected.status}`}>{selected.status === "active" ? "ATIVO" : "INATIVO"}</span></div></div>
+        <div className="detail-hero"><img src={selected.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={selected.title}/><div><span className="eyebrow">IMÓVEL {selected.code}</span><h2>{selected.title}</h2><p><MapPin size={16}/>{[selected.street_address, selected.neighborhood, `${selected.city}/${selected.state}`].filter(Boolean).join(" • ")}</p><strong>{money(selected.price)}</strong><span className={`status ${selected.status}`}>{selected.status === "active" ? "ATIVO" : "INATIVO"}</span></div></div>
         <div className="detail-columns"><div className="detail-box"><h3>Características</h3><div className="spec-grid"><span><Ruler/>{selected.built_area || "—"} m² construídos</span><span><BedDouble/>{selected.bedrooms || "—"} quartos</span><span><Bath/>{selected.bathrooms || "—"} banheiros</span><span><Car/>{selected.parking || "—"} vagas</span></div><h3>Detalhes do imóvel</h3><p>{selected.details || "Nenhum detalhe adicional informado."}</p><h3>Condições comerciais</h3><p>{selected.commercial_conditions || "Condições comerciais não informadas."}</p><div className="feature-list">{(selected.features || []).map(f => <span key={f}>{f}</span>)}</div></div><aside className="detail-box side-box"><h3>Documentos e links</h3>{selected.drive_url ? <a className="drive-link" href={selected.drive_url} target="_blank" rel="noreferrer">Abrir pasta no Google Drive <ExternalLink size={15}/></a> : <p>Link do Drive ainda não cadastrado.</p>}{isAdmin && <div className="admin-tools"><button className="outline-btn" onClick={() => setEditing(selected)}><Pencil size={16}/> Editar imóvel</button><button className="outline-btn" onClick={() => changeStatus(selected, selected.status === "active" ? "inactive" : "active")}>{selected.status === "active" ? "Mover para inativos" : "Reativar imóvel"}</button><button className="danger-btn" onClick={() => deleteItem(selected)}><Trash2 size={16}/> Excluir cadastro</button></div>}</aside></div>
       </section>}
       <footer><strong>IMÓVEIS AZEVEDO</strong><span>•</span> Excelência em cada escolha</footer>
@@ -197,7 +197,7 @@ function App() {
 function PropertyForm({ initial, busy, onClose, onSave }) {
   const [form, setForm] = useState({
     id: initial.id || null, code: initial.code || "", title: initial.title || "",
-    type: initial.type || "Casa", neighborhood: initial.neighborhood || "",
+    type: initial.type || "Casa", street_address: initial.street_address || "", neighborhood: initial.neighborhood || "",
     city: initial.city || "", state: initial.state || "MG", price: initial.price || "",
     built_area: initial.built_area || "", bedrooms: initial.bedrooms || "",
     bathrooms: initial.bathrooms || "", parking: initial.parking || "",
@@ -216,6 +216,7 @@ function PropertyForm({ initial, busy, onClose, onSave }) {
       <label>Tipo<select value={form.type} onChange={e=>set("type",e.target.value)}>{["Casa","Lote","Apartamento","Cobertura","Loja","Sala comercial","Terreno","Outro"].map(x=><option>{x}</option>)}</select></label>
       <label>Situação<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label>
       <label>Condomínio / bairro<input value={form.neighborhood} onChange={e=>set("neighborhood",e.target.value)}/></label>
+      <label className="wide">Rua e número<input value={form.street_address} onChange={e=>set("street_address",e.target.value)} placeholder="Ex.: Rua das Flores, 123 - casa 2"/></label>
       <label>Cidade<input value={form.city} onChange={e=>set("city",e.target.value)}/></label>
       <label>Estado<input value={form.state} onChange={e=>set("state",e.target.value)}/></label>
       <label>Valor de venda (R$)<input type="number" min="0" step="1000" value={form.price} onChange={e=>set("price",e.target.value)}/></label>
