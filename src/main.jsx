@@ -23,7 +23,7 @@ const starter = {
 };
 
 function money(v) {
-  return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function formatPriceInput(value) {
   const digits = String(value ?? "").replace(/\D/g, "");
