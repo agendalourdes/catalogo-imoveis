@@ -384,3 +384,119 @@ footer{border-top-color:#e4dfd9}
   .property-modal h2{font-size:25px}
   .form-grid label{font-size:15px}
 }
+
+
+/* Painel de cadastro: vidro translúcido, movimento suave e leitura de alto contraste */
+.modal-backdrop{
+  background:rgba(29,24,21,.48);
+  backdrop-filter:blur(10px) saturate(125%);
+  -webkit-backdrop-filter:blur(10px) saturate(125%);
+}
+.glass-property-modal{
+  position:relative;
+  isolation:isolate;
+  overflow-x:hidden;
+  background:rgba(255,253,251,.94);
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:0 30px 100px rgba(24,18,15,.28),inset 0 1px rgba(255,255,255,.95);
+  backdrop-filter:blur(22px) saturate(135%);
+  -webkit-backdrop-filter:blur(22px) saturate(135%);
+  animation:az-glass-in .42s cubic-bezier(.2,.75,.25,1) both;
+}
+.glass-property-modal:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:260px;height:260px;
+  right:-120px;top:-150px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(168,95,73,.14),rgba(168,95,73,0) 70%);
+  pointer-events:none;
+}
+.glass-property-modal .form-intro{
+  margin:0 0 18px;
+  color:#655b53;
+  font:15px/1.55 'Atkinson Hyperlegible','Arial',sans-serif;
+}
+.glass-property-modal .auto-badge{
+  display:inline-flex;
+  width:max-content;
+  margin-left:5px;
+  padding:3px 7px;
+  border-radius:3px;
+  background:#eee5df;
+  color:#794936;
+  font-size:10px;
+  letter-spacing:.7px;
+}
+.glass-property-modal .form-grid label{
+  color:#302822;
+  font-size:15px;
+}
+.glass-property-modal .modal input,
+.glass-property-modal .modal select,
+.glass-property-modal .modal textarea,
+.glass-property-modal input,
+.glass-property-modal select,
+.glass-property-modal textarea{
+  background:rgba(255,255,255,.88);
+  border:1px solid #d5c9c0;
+  box-shadow:inset 0 1px 2px rgba(45,30,20,.025);
+}
+.glass-property-modal input[readonly]{
+  background:#f1eeeb;
+  color:#65584f;
+  font-weight:700;
+  letter-spacing:.6px;
+  cursor:default;
+}
+.glass-property-modal .advanced-fields{
+  background:rgba(246,241,237,.78);
+  border:1px solid #e2d5cc;
+  transition:background .25s ease,border-color .25s ease;
+}
+.glass-property-modal .advanced-fields[open]{
+  background:rgba(250,247,244,.96);
+  border-color:#c9a99a;
+}
+.glass-property-modal .advanced-fields summary{
+  font-size:16px;
+  padding:6px 2px;
+}
+.glass-property-modal .cep-message{
+  margin:0;
+  color:#5a7053;
+  font:14px/1.5 'Atkinson Hyperlegible','Arial',sans-serif;
+}
+.glass-property-modal .upload-label{
+  background:rgba(250,247,244,.8);
+  border:1px dashed #cbb4a8;
+  transition:border-color .2s ease,background .2s ease;
+}
+.glass-property-modal .upload-label:hover{
+  border-color:#98604d;
+  background:#fff;
+}
+.glass-property-modal .modal-actions{
+  position:sticky;
+  bottom:-34px;
+  padding:16px 0 0;
+  background:linear-gradient(180deg,rgba(255,253,251,0),rgba(255,253,251,.98) 24%);
+}
+.glass-property-modal .primary-btn{
+  box-shadow:0 7px 18px rgba(65,43,32,.16);
+}
+.glass-property-modal .primary-btn:hover{
+  box-shadow:0 10px 24px rgba(65,43,32,.23);
+}
+@keyframes az-glass-in{
+  from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(4px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@media(max-width:720px){
+  .glass-property-modal{padding:26px 17px!important}
+  .glass-property-modal .modal-actions{bottom:-26px}
+}
+@media(prefers-reduced-motion:reduce){
+  .glass-property-modal{animation:none!important}
+}
