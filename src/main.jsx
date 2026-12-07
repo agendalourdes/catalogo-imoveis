@@ -198,7 +198,7 @@ function App() {
     {loginOpen && <div className="modal-backdrop" onClick={() => setLoginOpen(false)}><form className="modal login-modal" onSubmit={signIn} onClick={e => e.stopPropagation()}><button type="button" className="close" onClick={() => setLoginOpen(false)}><X/></button><div className="modal-icon"><LockKeyhole/></div><h2>Administração</h2><p>Acesso restrito aos responsáveis pelo catálogo.</p><label>E-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>Senha<input type="password" required value={password} onChange={e => setPassword(e.target.value)}/></label><button className="primary-btn full" disabled={busy}>{busy ? "Entrando..." : "Entrar"}</button><button type="button" className="text-btn" onClick={sendPasswordRecovery} disabled={busy}>Esqueci minha senha</button>{notice && <div className="notice">{notice}</div>}</form></div>}
     {recoveryOpen && <div className="modal-backdrop"><form className="modal login-modal" onSubmit={saveNewPassword}><div className="modal-icon"><LockKeyhole/></div><h2>Crie uma nova senha</h2><p>Escolha uma senha nova para administrar o catálogo.</p><label>Nova senha<input type="password" minLength="6" required value={newPassword} onChange={e => setNewPassword(e.target.value)}/></label><button className="primary-btn full" disabled={busy}>{busy ? "Salvando..." : "Salvar nova senha"}</button>{notice && <div className="notice">{notice}</div>}</form></div>}
 
-    {editing && <PropertyForm initial={editing} busy={busy} onClose={() => setEditing(null)} onSave={saveProperty}/>}
+    {editing && <PropertyForm initial={editing} busy={busy} notice={notice} onClose={() => setEditing(null)} onSave={saveProperty}/>}
   </div>;
 }
 
