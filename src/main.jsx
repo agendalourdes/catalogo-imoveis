@@ -25,9 +25,16 @@ const starter = {
 function money(v) {
   return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-function formatPriceInput(value) {
-  const digits = String(value ?? "").replace(/\D/g, "");
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+function parsePriceInput(value) {
+  const raw = String(value ?? "").trim().replace(/R\$\s?/i, "").replace(/\s/g, "");
+  if (!raw) return 0;
+  // Com vírgula: formato brasileiro completo, por exemplo 2.200.000,00.
+  // Sem vírgula: pontos são separadores de milhar, ou seja, 2200000 = R$ 2.200.000.
+  const normalized = raw.includes(",")
+    ? raw.replace(/\./g, "").replace(",", ".")
+    : raw.replace(/\./g, "");
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : NaN;
 }
 function App() {
   const [items, setItems] = useState([]);
@@ -111,7 +118,7 @@ function App() {
         image_url = URL.createObjectURL(file);
       }
       const payload = {
-        ...form, code: String(form.code || "").trim(), image_url, price: Number(form.price || 0),
+        ...form, code: String(form.code || "").trim(), image_url, price: parsePriceInput(form.price),
         built_area: Number(form.built_area || 0), bedrooms: Number(form.bedrooms || 0),
         bathrooms: Number(form.bathrooms || 0), parking: Number(form.parking || 0),
         features: (form.features_text || "").split(",").map(s => s.trim()).filter(Boolean)
@@ -212,7 +219,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
   const [form, setForm] = useState({
     id: initial.id || null, code: initial.code || "", title: initial.title || "",
     type: initial.type || "Casa", street_address: initial.street_address || "", postal_code: initial.postal_code || "", neighborhood: initial.neighborhood || "",
-    city: initial.city || "", state: initial.state || "MG", price: initial.price ? String(Math.round(Number(initial.price))) : "",
+    city: initial.city || "", state: initial.state || "MG", price: initial.price ? money(initial.price).replace(/^R\$\s?/, "") : "",
     built_area: initial.built_area || "", bedrooms: initial.bedrooms || "",
     bathrooms: initial.bathrooms || "", parking: initial.parking || "",
     status: initial.status || "active", details: initial.details || "",
@@ -236,7 +243,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
       <label className="wide">Rua e número<input value={form.street_address} onChange={e=>set("street_address",e.target.value)} placeholder="Ex.: Rua das Flores, 123 - casa 2"/></label>
       <label>Cidade<input value={form.city} onChange={e=>set("city",e.target.value)}/></label>
       <label>Estado<input value={form.state} onChange={e=>set("state",e.target.value)}/></label>
-      <label>Valor de venda (R$)<input type="text" inputMode="numeric" value={formatPriceInput(form.price)} onChange={e=>set("price",e.target.value.replace(/\D/g,""))} placeholder="Ex.: 2.200.000"/></label>
+      <label>Valor de venda (R$)<input type="text" inputMode="decimal" value={form.price} onChange={e=>set("price",e.target.value)} placeholder="Ex.: 2.200.000,00"/><small>Digite como preferir: 2200000 ou 2.200.000,00.</small></label>
       <label>Área construída (m²)<input type="number" min="0" value={form.built_area} onChange={e=>set("built_area",e.target.value)}/></label>
       <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)}/></label>
       <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)}/></label>
