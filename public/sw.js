@@ -1,9 +1,9 @@
-const CACHE_NAME = "imoveis-azevedo-v1";
+const CACHE_NAME = "imoveis-azevedo-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
-  "/favicon.svg",
+  "/favicon.png",
   "icon-192.png",
   "icon-512.png",
   "maskable-512.png",
