@@ -95,33 +95,41 @@ function App() {
   async function saveProperty(form, file) {
     if (!isAdmin) { setNotice("Apenas o administrador autorizado pode cadastrar ou editar imóveis."); return; }
     setBusy(true); setNotice("");
-    let image_url = form.image_url || "";
-    if (file && configured) {
-      const ext = file.name.split(".").pop();
-      const path = `${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("property-photos").upload(path, file, { upsert: false });
-      if (upErr) { setNotice("Erro ao enviar foto: " + upErr.message); setBusy(false); return; }
-      image_url = supabase.storage.from("property-photos").getPublicUrl(path).data.publicUrl;
-    } else if (file && !configured) {
-      image_url = URL.createObjectURL(file);
+    try {
+      let image_url = form.image_url || "";
+      if (file && configured) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("property-photos").upload(path, file, { upsert: false });
+        if (upErr) throw new Error("Não foi possível enviar a foto: " + upErr.message);
+        image_url = supabase.storage.from("property-photos").getPublicUrl(path).data.publicUrl;
+      } else if (file && !configured) {
+        image_url = URL.createObjectURL(file);
+      }
+      const payload = {
+        ...form, image_url, price: Number(form.price || 0),
+        built_area: Number(form.built_area || 0), bedrooms: Number(form.bedrooms || 0),
+        bathrooms: Number(form.bathrooms || 0), parking: Number(form.parking || 0),
+        features: (form.features_text || "").split(",").map(s => s.trim()).filter(Boolean)
+      };
+      delete payload.features_text;
+      if (!configured) {
+        const next = form.id ? items.map(x => x.id === form.id ? { ...payload, id: form.id } : x) : [...items, { ...payload, id: crypto.randomUUID(), code: String(items.length + 1).padStart(3, "0"), created_at: new Date().toISOString() }];
+        setItems(next); setEditing(null); setNotice("Prévia salva neste navegador. Configure o Supabase para salvar e compartilhar os dados online."); return;
+      }
+      const { error } = form.id
+        ? await supabase.from("properties").update(payload).eq("id", form.id)
+        : await supabase.from("properties").insert(payload);
+      if (error) throw new Error(error.message);
+      setEditing(null);
+      await loadItems();
+      setNotice("Imóvel salvo com sucesso.");
+    } catch (err) {
+      console.error("Erro ao salvar imóvel:", err);
+      setNotice("Não foi possível concluir o cadastro. " + (err?.message || "Verifique sua conexão e tente novamente."));
+    } finally {
+      setBusy(false);
     }
-    const payload = {
-      ...form, image_url, price: Number(form.price || 0),
-      built_area: Number(form.built_area || 0), bedrooms: Number(form.bedrooms || 0),
-      bathrooms: Number(form.bathrooms || 0), parking: Number(form.parking || 0),
-      features: (form.features_text || "").split(",").map(s => s.trim()).filter(Boolean)
-    };
-    delete payload.features_text;
-    if (!configured) {
-      const next = form.id ? items.map(x => x.id === form.id ? { ...payload, id: form.id } : x) : [...items, { ...payload, id: crypto.randomUUID(), code: String(items.length + 1).padStart(3, "0"), created_at: new Date().toISOString() }];
-      setItems(next); setEditing(null); setBusy(false); setNotice("Prévia salva neste navegador. Configure o Supabase para salvar e compartilhar os dados online."); return;
-    }
-    const { error } = form.id
-      ? await supabase.from("properties").update(payload).eq("id", form.id)
-      : await supabase.from("properties").insert(payload);
-    setBusy(false);
-    if (error) { setNotice("Erro ao salvar: " + error.message); return; }
-    setEditing(null); await loadItems(); setNotice("Imóvel salvo com sucesso.");
   }
   async function changeStatus(item, status) {
     if (!isAdmin) { setNotice("Apenas o administrador autorizado pode alterar imóveis."); return; }
