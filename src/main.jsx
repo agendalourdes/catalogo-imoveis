@@ -202,7 +202,7 @@ function App() {
   </div>;
 }
 
-function PropertyForm({ initial, busy, onClose, onSave }) {
+function PropertyForm({ initial, busy, notice, onClose, onSave }) {
   const [form, setForm] = useState({
     id: initial.id || null, code: initial.code || "", title: initial.title || "",
     type: initial.type || "Casa", street_address: initial.street_address || "", postal_code: initial.postal_code || "", neighborhood: initial.neighborhood || "",
@@ -239,7 +239,7 @@ function PropertyForm({ initial, busy, onClose, onSave }) {
       <label className="wide">Condições comerciais<textarea rows="3" value={form.commercial_conditions} onChange={e=>set("commercial_conditions",e.target.value)} placeholder="Parceria, divisão de entrada, financiamento bancário etc."/></label>
       <label className="wide">Link da pasta do Google Drive<input type="url" value={form.drive_url} onChange={e=>set("drive_url",e.target.value)} placeholder="https://drive.google.com/..."/></label>
     </div>
-    <div className="modal-actions"><button type="button" className="outline-btn" onClick={onClose}>Cancelar</button><button className="primary-btn" disabled={busy}>{busy ? "Salvando..." : "Salvar imóvel"}</button></div>
+    {notice && <div className="notice" role="alert">{notice}</div>}<div className="modal-actions"><button type="button" className="outline-btn" onClick={onClose}>Cancelar</button><button className="primary-btn" disabled={busy}>{busy ? "Salvando..." : "Salvar imóvel"}</button></div>
   </form></div>;
 }
 createRoot(document.getElementById("root")).render(<App/>);
