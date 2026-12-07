@@ -4,6 +4,8 @@ create table if not exists public.properties (
   code text unique,
   title text not null,
   type text default 'Casa',
+  street_address text default '',
+  postal_code text default '',
   neighborhood text,
   city text,
   state text default 'MG',
@@ -15,6 +17,7 @@ create table if not exists public.properties (
   features jsonb not null default '[]'::jsonb,
   details text default '',
   commercial_conditions text default '',
+  owner_info text default '',
   drive_url text default '',
   image_url text default '',
   status text not null default 'active' check (status in ('active','inactive')),
@@ -100,3 +103,33 @@ values
 ('001', 'Casa no Villas Park 1', 'Casa', 'Villas Park 1', 'Vespasiano', 'MG',
  1900000, 278, 3, 5, 6, '["Piscina","Energia solar"]'::jsonb, '', '', '', '/casa-villas-park.webp', 'active')
 on conflict (code) do nothing;
+
+-- Atualização do catálogo interno: edição simples sem login.
+-- A administração completa continua restrita ao e-mail administrador.
+alter table public.properties add column if not exists street_address text default '';
+alter table public.properties add column if not exists postal_code text default '';
+alter table public.properties add column if not exists owner_info text default '';
+update public.properties set street_address = coalesce(street_address, '');
+update public.properties set postal_code = coalesce(postal_code, '');
+update public.properties set owner_info = coalesce(owner_info, '');
+
+drop policy if exists "Public can update simplified property fields" on public.properties;
+create policy "Public can update simplified property fields"
+on public.properties for update
+to anon
+using (true)
+with check (true);
+
+-- Mesmo sem login, a edição simples só pode alterar estas colunas.
+revoke update on public.properties from anon;
+grant update (
+  price,
+  built_area,
+  bedrooms,
+  bathrooms,
+  parking,
+  details,
+  commercial_conditions,
+  owner_info,
+  status
+) on public.properties to anon;
