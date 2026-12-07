@@ -113,6 +113,12 @@ function App() {
         features: (form.features_text || "").split(",").map(s => s.trim()).filter(Boolean)
       };
       delete payload.features_text;
+      // Em novos cadastros, não enviar id nulo nem código vazio:
+      // o banco precisa gerar o identificador padrão do registro.
+      if (!form.id) {
+        delete payload.id;
+        if (!payload.code) delete payload.code;
+      }
       if (!configured) {
         const next = form.id ? items.map(x => x.id === form.id ? { ...payload, id: form.id } : x) : [...items, { ...payload, id: crypto.randomUUID(), code: String(items.length + 1).padStart(3, "0"), created_at: new Date().toISOString() }];
         setItems(next); setEditing(null); setNotice("Prévia salva neste navegador. Configure o Supabase para salvar e compartilhar os dados online."); return;
