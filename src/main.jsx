@@ -107,18 +107,14 @@ function App() {
         image_url = URL.createObjectURL(file);
       }
       const payload = {
-        ...form, image_url, price: Number(form.price || 0),
+        ...form, code: String(form.code || "").trim(), image_url, price: Number(form.price || 0),
         built_area: Number(form.built_area || 0), bedrooms: Number(form.bedrooms || 0),
         bathrooms: Number(form.bathrooms || 0), parking: Number(form.parking || 0),
         features: (form.features_text || "").split(",").map(s => s.trim()).filter(Boolean)
       };
       delete payload.features_text;
-      // Em novos cadastros, não enviar id nulo nem código vazio:
-      // o banco precisa gerar o identificador padrão do registro.
-      if (!form.id) {
-        delete payload.id;
-        if (!payload.code) delete payload.code;
-      }
+      // Em novos cadastros, deixar o banco gerar apenas o identificador interno.
+      if (!form.id) delete payload.id;
       if (!configured) {
         const next = form.id ? items.map(x => x.id === form.id ? { ...payload, id: form.id } : x) : [...items, { ...payload, id: crypto.randomUUID(), code: String(items.length + 1).padStart(3, "0"), created_at: new Date().toISOString() }];
         setItems(next); setEditing(null); setNotice("Prévia salva neste navegador. Configure o Supabase para salvar e compartilhar os dados online."); return;
@@ -175,7 +171,7 @@ function App() {
         <button className="mobile-menu" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
         <div><span className="eyebrow">PORTFÓLIO IMOBILIÁRIO</span><h1>{selected ? "Detalhes do imóvel" : tab === "active" ? "Imóveis disponíveis" : "Histórico de imóveis"}</h1></div>
         <div className="top-actions">
-          {isAdmin && <button className="primary-btn" onClick={() => setEditing({})}><Plus size={17}/> Novo imóvel</button>}
+          {isAdmin && <button className="primary-btn" onClick={() => { const nextCode = String(Math.max(0, ...items.map(x => Number.parseInt(x.code, 10) || 0)) + 1).padStart(3, "0"); setEditing({ code: nextCode }); }}><Plus size={17}/> Novo imóvel</button>}
           {isAdmin && <button className="avatar" title="Administração">A</button>}
         </div>
       </header>
@@ -226,6 +222,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
   return <div className="modal-backdrop"><form className="modal property-modal" onSubmit={submit}>
     <button type="button" className="close" onClick={onClose}><X/></button><span className="eyebrow">ÁREA ADMINISTRATIVA</span><h2>{form.id ? "Editar imóvel" : "Cadastrar novo imóvel"}</h2>
     <div className="form-grid">
+      <label>Código do imóvel<input required value={form.code} onChange={e=>set("code",e.target.value.trim())} placeholder="Ex.: 002"/></label>
       <label className="wide">Nome para exibição<input required value={form.title} onChange={e=>set("title",e.target.value)} placeholder="Ex.: Casa no Villas Park 1"/></label>
       <label className="wide upload-label"><ImagePlus size={18}/> Foto principal<input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];setFile(f);if(f)setPreview(URL.createObjectURL(f));}}/>{preview && <img className="upload-preview" src={preview} alt="Prévia da foto"/>}</label>
       <label>Tipo<select value={form.type} onChange={e=>set("type",e.target.value)}>{["Casa","Lote","Apartamento","Cobertura","Loja","Sala comercial","Terreno","Outro"].map(x=><option>{x}</option>)}</select></label>
