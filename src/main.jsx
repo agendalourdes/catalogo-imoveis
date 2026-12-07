@@ -18,7 +18,7 @@ const starter = {
   neighborhood: "Villas Park 1", city: "Vespasiano", state: "MG",
   price: 1900000, built_area: 278, bedrooms: 3, bathrooms: 5, parking: 6,
   features: ["Piscina", "Energia solar"], details: "",
-  commercial_conditions: "", drive_url: "", status: "active",
+  commercial_conditions: "", owner_info: "", drive_url: "", status: "active",
   image_url: "/casa-villas-park.webp", created_at: new Date().toISOString()
 };
 
@@ -42,6 +42,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [quickEditing, setQuickEditing] = useState(null);
   const [session, setSession] = useState(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
@@ -144,6 +145,42 @@ function App() {
       setBusy(false);
     }
   }
+  async function saveQuickEdit(form) {
+    setBusy(true); setNotice("");
+    try {
+      const payload = {
+        price: parsePriceInput(form.price),
+        built_area: Number(form.built_area || 0),
+        bedrooms: Number(form.bedrooms || 0),
+        bathrooms: Number(form.bathrooms || 0),
+        parking: Number(form.parking || 0),
+        details: form.details || "",
+        commercial_conditions: form.commercial_conditions || "",
+        owner_info: form.owner_info || "",
+        status: form.status === "inactive" ? "inactive" : "active"
+      };
+      if (!Number.isFinite(payload.price)) throw new Error("Confira o valor do imóvel.");
+      if (!configured) {
+        const next = items.map(x => x.id === form.id ? { ...x, ...payload } : x);
+        setItems(next);
+        if (selected?.id === form.id) setSelected({ ...selected, ...payload });
+        setQuickEditing(null);
+        setNotice("Informações atualizadas nesta prévia.");
+        return;
+      }
+      const { data, error } = await supabase.from("properties").update(payload).eq("id", form.id).select("*").single();
+      if (error) throw new Error(error.message);
+      setItems(items.map(x => x.id === form.id ? data : x));
+      if (selected?.id === form.id) setSelected(data);
+      setQuickEditing(null);
+      setNotice("Informações do imóvel salvas com sucesso.");
+    } catch (err) {
+      console.error("Erro ao salvar edição simples:", err);
+      setNotice("Não foi possível salvar. " + (err?.message || "Verifique sua conexão e tente novamente."));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function changeStatus(item, status) {
     if (!isAdmin) { setNotice("Apenas o administrador autorizado pode alterar imóveis."); return; }
     if (!configured) { setItems(items.map(x => x.id === item.id ? { ...x, status } : x)); return; }
@@ -196,14 +233,14 @@ function App() {
         <section className="property-grid">
           {visible.map(item => <article className="property-card" key={item.id} onClick={() => setSelected(item)}>
             <div className="photo-wrap"><img src={item.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={item.title}/><span className="code">IMÓVEL {item.code}</span><span className={`status ${item.status}`}>{item.status === "active" ? "ATIVO" : "INATIVO"}</span></div>
-            <div className="property-info"><div className="type">{item.type || "Imóvel"}</div><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.neighborhood} • {item.city}/{item.state}</p><strong className="price">{money(item.price)}</strong><div className="mini-specs">{item.built_area > 0 && <span><Ruler size={14}/>{item.built_area} m²</span>}{item.bedrooms > 0 && <span><BedDouble size={14}/>{item.bedrooms} quartos</span>}{item.parking > 0 && <span><Car size={14}/>{item.parking} vagas</span>}</div><div className="card-foot"><span>Ver detalhes</span><ChevronRight size={17}/></div></div>
+            <div className="property-info"><div className="type">{item.type || "Imóvel"}</div><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.neighborhood} • {item.city}/{item.state}</p><strong className="price">{money(item.price)}</strong><div className="mini-specs">{item.built_area > 0 && <span><Ruler size={14}/>{item.built_area} m²</span>}{item.bedrooms > 0 && <span><BedDouble size={14}/>{item.bedrooms} quartos</span>}{item.bathrooms > 0 && <span><Bath size={14}/>{item.bathrooms} banheiros</span>}{item.parking > 0 && <span><Car size={14}/>{item.parking} vagas</span>}</div><details className="owner-details" onClick={e => e.stopPropagation()}><summary>Dados do proprietário / parcerias</summary><p>{item.owner_info || "Nenhuma informação cadastrada."}</p></details><div className="card-foot"><span>Ver detalhes <ChevronRight size={17}/></span><button type="button" className="quick-edit-btn" onClick={e => { e.stopPropagation(); setQuickEditing(item); }}><Pencil size={15}/> Editar imóvel</button></div></div>
           </article>)}
           {!visible.length && <div className="empty"><Building2 size={34}/><b>Nenhum imóvel encontrado</b><span>Quando houver novos cadastros, eles aparecerão aqui.</span></div>}
         </section>
       </> : <section className="detail-page">
         <button className="back-link" onClick={() => setSelected(null)}>← Voltar ao catálogo</button>
         <div className="detail-hero"><img src={selected.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={selected.title}/><div><span className="eyebrow">IMÓVEL {selected.code}</span><h2>{selected.title}</h2><p><MapPin size={16}/>{[selected.street_address, selected.neighborhood, `${selected.city}/${selected.state}`].filter(Boolean).join(" • ")}</p><strong>{money(selected.price)}</strong><span className={`status ${selected.status}`}>{selected.status === "active" ? "ATIVO" : "INATIVO"}</span></div></div>
-        <div className="detail-columns"><div className="detail-box"><h3>Características</h3><div className="spec-grid"><span><Ruler/>{selected.built_area || "—"} m² construídos</span><span><BedDouble/>{selected.bedrooms || "—"} quartos</span><span><Bath/>{selected.bathrooms || "—"} banheiros</span><span><Car/>{selected.parking || "—"} vagas</span></div><h3>Detalhes do imóvel</h3><p>{selected.details || "Nenhum detalhe adicional informado."}</p><h3>Condições comerciais</h3><p>{selected.commercial_conditions || "Condições comerciais não informadas."}</p><div className="feature-list">{(selected.features || []).map(f => <span key={f}>{f}</span>)}</div></div><aside className="detail-box side-box"><h3>Documentos e links</h3>{selected.drive_url ? <a className="drive-link" href={selected.drive_url} target="_blank" rel="noreferrer">Abrir pasta no Google Drive <ExternalLink size={15}/></a> : <p>Link do Drive ainda não cadastrado.</p>}{isAdmin && <div className="admin-tools"><button className="outline-btn" onClick={() => setEditing(selected)}><Pencil size={16}/> Editar imóvel</button><button className="outline-btn" onClick={() => changeStatus(selected, selected.status === "active" ? "inactive" : "active")}>{selected.status === "active" ? "Mover para inativos" : "Reativar imóvel"}</button><button className="danger-btn" onClick={() => deleteItem(selected)}><Trash2 size={16}/> Excluir cadastro</button></div>}</aside></div>
+        <div className="detail-columns"><div className="detail-box"><h3>Características</h3><div className="spec-grid"><span><Ruler/>{selected.built_area || "—"} m² construídos</span><span><BedDouble/>{selected.bedrooms || "—"} quartos</span><span><Bath/>{selected.bathrooms || "—"} banheiros</span><span><Car/>{selected.parking || "—"} vagas</span></div><h3>Detalhes do imóvel</h3><p>{selected.details || "Nenhum detalhe adicional informado."}</p><h3>Condições comerciais</h3><p>{selected.commercial_conditions || "Condições comerciais não informadas."}</p><div className="feature-list">{(selected.features || []).map(f => <span key={f}>{f}</span>)}</div><details className="owner-details detail-owner"><summary>Dados do proprietário / parcerias</summary><p>{selected.owner_info || "Nenhuma informação cadastrada."}</p></details></div><aside className="detail-box side-box"><h3>Documentos e links</h3>{selected.drive_url ? <a className="drive-link" href={selected.drive_url} target="_blank" rel="noreferrer">Abrir pasta no Google Drive <ExternalLink size={15}/></a> : <p>Link do Drive ainda não cadastrado.</p>}<div className="quick-tools"><button className="outline-btn" onClick={() => setQuickEditing(selected)}><Pencil size={16}/> Editar informações</button></div>{isAdmin && <div className="admin-tools"><button className="outline-btn" onClick={() => setEditing(selected)}><Pencil size={16}/> Editar cadastro completo</button><button className="outline-btn" onClick={() => changeStatus(selected, selected.status === "active" ? "inactive" : "active")}>{selected.status === "active" ? "Mover para inativos" : "Reativar imóvel"}</button><button className="danger-btn" onClick={() => deleteItem(selected)}><Trash2 size={16}/> Excluir cadastro</button></div>}</aside></div>
       </section>}
       <footer><strong>IMÓVEIS AZEVEDO</strong><span>•</span> Excelência em cada escolha</footer>
     </main>
@@ -211,6 +248,7 @@ function App() {
     {loginOpen && <div className="modal-backdrop" onClick={() => setLoginOpen(false)}><form className="modal login-modal" onSubmit={signIn} onClick={e => e.stopPropagation()}><button type="button" className="close" onClick={() => setLoginOpen(false)}><X/></button><div className="modal-icon"><LockKeyhole/></div><h2>Administração</h2><p>Acesso restrito aos responsáveis pelo catálogo.</p><label>E-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>Senha<input type="password" required value={password} onChange={e => setPassword(e.target.value)}/></label><button className="primary-btn full" disabled={busy}>{busy ? "Entrando..." : "Entrar"}</button><button type="button" className="text-btn" onClick={sendPasswordRecovery} disabled={busy}>Esqueci minha senha</button>{notice && <div className="notice">{notice}</div>}</form></div>}
     {recoveryOpen && <div className="modal-backdrop"><form className="modal login-modal" onSubmit={saveNewPassword}><div className="modal-icon"><LockKeyhole/></div><h2>Crie uma nova senha</h2><p>Escolha uma senha nova para administrar o catálogo.</p><label>Nova senha<input type="password" minLength="6" required value={newPassword} onChange={e => setNewPassword(e.target.value)}/></label><button className="primary-btn full" disabled={busy}>{busy ? "Salvando..." : "Salvar nova senha"}</button>{notice && <div className="notice">{notice}</div>}</form></div>}
 
+    {quickEditing && <QuickEditForm initial={quickEditing} busy={busy} notice={notice} onClose={() => setQuickEditing(null)} onSave={saveQuickEdit}/>}
     {editing && <PropertyForm initial={editing} busy={busy} notice={notice} onClose={() => setEditing(null)} onSave={saveProperty}/>}
   </div>;
 }
@@ -223,7 +261,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
     built_area: initial.built_area || "", bedrooms: initial.bedrooms || "",
     bathrooms: initial.bathrooms || "", parking: initial.parking || "",
     status: initial.status || "active", details: initial.details || "",
-    commercial_conditions: initial.commercial_conditions || "", drive_url: initial.drive_url || "",
+    commercial_conditions: initial.commercial_conditions || "", owner_info: initial.owner_info || "", drive_url: initial.drive_url || "",
     image_url: initial.image_url || "", features_text: (initial.features || []).join("\n")
   });
   const [file, setFile] = useState(null);
@@ -266,7 +304,9 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
       <label>Valor de venda (R$)<input type="text" inputMode="decimal" value={form.price} onChange={e=>set("price",e.target.value)} placeholder="Ex.: 1.600.000,00"/></label>
       <label>Área construída (m²)<input type="number" min="0" value={form.built_area} onChange={e=>set("built_area",e.target.value)} placeholder="Opcional"/></label>
       <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)} placeholder="Opcional"/></label>
+      <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)} placeholder="Opcional"/></label>
       <label>Vagas de garagem<input type="number" min="0" value={form.parking} onChange={e=>set("parking",e.target.value)} placeholder="Opcional"/></label>
+      <label className="wide">Detalhes do imóvel<textarea rows="3" value={form.details} onChange={e=>set("details",e.target.value)} placeholder="Descreva os detalhes principais do imóvel"/></label>
       <label className="wide">Diferenciais <small>Escreva um por linha — não precisa separar por vírgulas.</small><textarea rows="4" value={form.features_text} onChange={e=>set("features_text",e.target.value)} placeholder={"Piscina com borda infinita\\nEnergia solar\\nÁgua quente nos banheiros e cozinha"}/></label>
       <details className="advanced-fields wide">
         <summary>Endereço e outras informações (opcional)</summary>
@@ -275,13 +315,50 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
           <label>Rua e número<input value={form.street_address} onChange={e=>set("street_address",e.target.value)} placeholder="Rua, número e complemento"/></label>
           <label className="wide">Cidade<input value={form.city} onChange={e=>set("city",e.target.value)} placeholder="Ex.: Vespasiano"/></label>
           {cepMessage && <p className="cep-message wide">{cepMessage}</p>}
-          <label className="wide">Condições comerciais<textarea rows="3" value={form.commercial_conditions} onChange={e=>set("commercial_conditions",e.target.value)} placeholder="Observações do proprietário, parceria, financiamento..."/></label>
+          <label className="wide">Condições especiais<textarea rows="3" value={form.commercial_conditions} onChange={e=>set("commercial_conditions",e.target.value)} placeholder="Financiamento, permuta, prazo e outras condições..."/></label>
+          <label className="wide">Dados do proprietário / parcerias<textarea rows="3" value={form.owner_info} onChange={e=>set("owner_info",e.target.value)} placeholder="Nome, telefone, parceria e observações"/></label>
           <label className="wide">Link da pasta do Google Drive<input type="url" value={form.drive_url} onChange={e=>set("drive_url",e.target.value)} placeholder="https://drive.google.com/..."/></label>
         </div>
       </details>
     </div>
     {notice && <div className="notice" role="alert">{notice}</div>}
     <div className="modal-actions"><button type="button" className="outline-btn" onClick={onClose}>Cancelar</button><button className="primary-btn" disabled={busy}>{busy ? "Salvando..." : "Salvar imóvel"}</button></div>
+  </form></div>;
+}
+
+function QuickEditForm({ initial, busy, notice, onClose, onSave }) {
+  const [form, setForm] = useState({
+    id: initial.id,
+    price: initial.price ? money(initial.price).replace(/^R\$\s?/, "") : "",
+    built_area: initial.built_area || "",
+    bedrooms: initial.bedrooms || "",
+    bathrooms: initial.bathrooms || "",
+    parking: initial.parking || "",
+    details: initial.details || "",
+    commercial_conditions: initial.commercial_conditions || "",
+    owner_info: initial.owner_info || "",
+    status: initial.status || "active"
+  });
+  const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
+  function submit(e) { e.preventDefault(); onSave(form); }
+  return <div className="modal-backdrop" onClick={onClose}><form className="modal property-modal glass-property-modal quick-edit-modal" onSubmit={submit} onClick={e => e.stopPropagation()}>
+    <button type="button" className="close" onClick={onClose}><X/></button>
+    <span className="eyebrow">EDIÇÃO SIMPLES</span>
+    <h2>Editar imóvel</h2>
+    <p className="form-intro">{initial.title} — altere somente as informações principais.</p>
+    <div className="form-grid">
+      <label>Valor de venda (R$)<input type="text" inputMode="decimal" value={form.price} onChange={e=>set("price",e.target.value)} placeholder="Ex.: 1.600.000,00"/></label>
+      <label>Situação<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label>
+      <label>Área construída (m²)<input type="number" min="0" step="any" value={form.built_area} onChange={e=>set("built_area",e.target.value)}/></label>
+      <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)}/></label>
+      <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)}/></label>
+      <label>Vagas<input type="number" min="0" value={form.parking} onChange={e=>set("parking",e.target.value)}/></label>
+      <label className="wide">Detalhes do imóvel<textarea rows="4" value={form.details} onChange={e=>set("details",e.target.value)} placeholder="Descreva os detalhes principais do imóvel"/></label>
+      <label className="wide">Condições especiais<textarea rows="3" value={form.commercial_conditions} onChange={e=>set("commercial_conditions",e.target.value)} placeholder="Financiamento, permuta, prazo e outras condições..."/></label>
+      <label className="wide">Dados do proprietário / parcerias<textarea rows="4" value={form.owner_info} onChange={e=>set("owner_info",e.target.value)} placeholder="Nome, telefone, parceria e observações"/></label>
+    </div>
+    {notice && <div className="notice" role="alert">{notice}</div>}
+    <div className="modal-actions"><button type="button" className="outline-btn" onClick={onClose}>Cancelar</button><button className="primary-btn" disabled={busy}>{busy ? "Salvando..." : "Salvar alterações"}</button></div>
   </form></div>;
 }
 createRoot(document.getElementById("root")).render(<App/>);

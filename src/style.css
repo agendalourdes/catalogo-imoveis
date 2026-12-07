@@ -500,3 +500,77 @@ footer{border-top-color:#e4dfd9}
 @media(prefers-reduced-motion:reduce){
   .glass-property-modal{animation:none!important}
 }
+
+/* Edição simples e dados do proprietário/parcerias */
+.owner-details{
+  margin-top:14px;
+  padding:11px 12px;
+  border:1px solid #e4d8d1;
+  border-radius:3px;
+  background:#fbf8f5;
+}
+.owner-details summary{
+  cursor:pointer;
+  color:#704737;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.35;
+}
+.owner-details p{
+  margin:9px 0 2px;
+  color:#5f574e;
+  font-size:13px;
+  line-height:1.55;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.detail-owner{margin-top:20px}
+.detail-owner summary{font-size:15px}
+.detail-owner p{font-size:14px}
+.card-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.card-foot>span{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+}
+.quick-edit-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:36px;
+  padding:8px 11px;
+  border:1px solid #d6c2b5;
+  border-radius:3px;
+  background:#fffdfa;
+  color:#704737;
+  font:inherit;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+.quick-edit-btn:hover{background:#f7eee9;border-color:#b98b76}
+.quick-tools{
+  display:grid;
+  gap:10px;
+  margin-top:16px;
+}
+.quick-tools .outline-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  min-height:44px;
+  cursor:pointer;
+  font-weight:800;
+}
+.quick-edit-modal .form-grid textarea{min-height:96px}
+@media(max-width:520px){
+  .card-foot{align-items:stretch;flex-direction:column}
+  .quick-edit-btn{justify-content:center;width:100%}
+}
