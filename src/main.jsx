@@ -26,8 +26,8 @@ function money(v) {
   return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 }
 function formatPriceInput(value) {
-  const digits = String(value ?? "").replace(/\\D/g, "");
-  return digits.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");
+  const digits = String(value ?? "").replace(/\D/g, "");
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 function App() {
   const [items, setItems] = useState([]);
@@ -236,7 +236,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
       <label className="wide">Rua e número<input value={form.street_address} onChange={e=>set("street_address",e.target.value)} placeholder="Ex.: Rua das Flores, 123 - casa 2"/></label>
       <label>Cidade<input value={form.city} onChange={e=>set("city",e.target.value)}/></label>
       <label>Estado<input value={form.state} onChange={e=>set("state",e.target.value)}/></label>
-      <label>Valor de venda (R$)<input type="text" inputMode="numeric" value={formatPriceInput(form.price)} onChange={e=>set("price",e.target.value.replace(/\\D/g,""))} placeholder="Ex.: 2.200.000"/></label>
+      <label>Valor de venda (R$)<input type="text" inputMode="numeric" value={formatPriceInput(form.price)} onChange={e=>set("price",e.target.value.replace(/\D/g,""))} placeholder="Ex.: 2.200.000"/></label>
       <label>Área construída (m²)<input type="number" min="0" value={form.built_area} onChange={e=>set("built_area",e.target.value)}/></label>
       <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)}/></label>
       <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)}/></label>
