@@ -121,7 +121,7 @@ function App() {
         ...form, code: String(form.code || "").trim(), image_url, price: parsePriceInput(form.price),
         built_area: Number(form.built_area || 0), bedrooms: Number(form.bedrooms || 0),
         bathrooms: Number(form.bathrooms || 0), parking: Number(form.parking || 0),
-        features: (form.features_text || "").split(/[\\n,]+/).map(s => s.trim()).filter(Boolean)
+        features: (form.features_text || "").split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
       };
       delete payload.features_text;
       // Em novos cadastros, deixar o banco gerar apenas o identificador interno.
@@ -219,12 +219,12 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
   const [form, setForm] = useState({
     id: initial.id || null, code: initial.code || "", title: initial.title || "",
     type: initial.type || "Casa", street_address: initial.street_address || "", postal_code: initial.postal_code || "", neighborhood: initial.neighborhood || "",
-    city: initial.city || "", state: "MG", price: initial.price ? money(initial.price).replace(/^R\\$\\s?/, "") : "",
+    city: initial.city || "", state: "MG", price: initial.price ? money(initial.price).replace(/^R\$\s?/, "") : "",
     built_area: initial.built_area || "", bedrooms: initial.bedrooms || "",
     bathrooms: initial.bathrooms || "", parking: initial.parking || "",
     status: initial.status || "active", details: initial.details || "",
     commercial_conditions: initial.commercial_conditions || "", drive_url: initial.drive_url || "",
-    image_url: initial.image_url || "", features_text: (initial.features || []).join("\\n")
+    image_url: initial.image_url || "", features_text: (initial.features || []).join("\n")
   });
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(initial.image_url || "");
@@ -232,7 +232,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
   const [cepMessage, setCepMessage] = useState("");
   const set = (k,v) => setForm(p => ({...p,[k]:v}));
   async function lookupCep(value) {
-    const cep = String(value || "").replace(/\\D/g, "");
+    const cep = String(value || "").replace(/\D/g, "");
     if (cep.length !== 8) return;
     setCepLoading(true); setCepMessage("");
     try {
@@ -241,7 +241,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
       if (data.erro) { setCepMessage("CEP não encontrado. Você pode preencher o endereço manualmente."); return; }
       setForm(p => ({
         ...p,
-        street_address: [data.logradouro, p.street_address.match(/,\\s*.+$/)?.[0]?.replace(/^,\\s*/, "")].filter(Boolean).join(", ") || p.street_address,
+        street_address: [data.logradouro, p.street_address.match(/,\\s*.+$/)?.[0]?.replace(/^,\s*/, "")].filter(Boolean).join(", ") || p.street_address,
         neighborhood: p.neighborhood || data.bairro || "",
         city: data.localidade || p.city,
         state: "MG"
