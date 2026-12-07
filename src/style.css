@@ -574,3 +574,21 @@ footer{border-top-color:#e4dfd9}
   .card-foot{align-items:stretch;flex-direction:column}
   .quick-edit-btn{justify-content:center;width:100%}
 }
+
+
+/* Ajuste: proprietário/edição somente nos detalhes e voltar bem visível */
+.back-link{
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  margin:0 0 18px;
+  padding:10px 14px;
+  border:1px solid #d6c2b5;
+  border-radius:3px;
+  background:#fffdfa;
+  color:#704737;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+}
+.back-link:hover{background:#f7eee9;border-color:#b98b76}
