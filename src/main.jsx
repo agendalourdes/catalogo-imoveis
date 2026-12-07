@@ -63,7 +63,7 @@ function App() {
   }, []);
 
   async function loadItems() {
-    const { data, error } = await supabase.from("properties").select("*").order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("properties").select("*").order("code", { ascending: true });
     if (error) { setNotice("Não foi possível carregar os imóveis: " + error.message); return; }
     setItems(data || []);
 
@@ -239,19 +239,24 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
       <label>Tipo<select value={form.type} onChange={e=>set("type",e.target.value)}>{["Casa","Lote","Apartamento","Cobertura","Loja","Sala comercial","Terreno","Outro"].map(x=><option>{x}</option>)}</select></label>
       <label>Situação<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label>
       <label>Condomínio / bairro<input value={form.neighborhood} onChange={e=>set("neighborhood",e.target.value)}/></label>
-      <label>CEP<input inputMode="numeric" maxLength="9" value={form.postal_code} onChange={e=>set("postal_code",e.target.value.replace(/[^0-9-]/g,"").slice(0,9))} onBlur={async()=>{const cep=form.postal_code.replace(/\D/g,"");if(cep.length!==8)return;try{const r=await fetch(`https://viacep.com.br/ws/${cep}/json/`);const d=await r.json();if(!d.erro){setForm(p=>({...p,street_address:p.street_address||d.logradouro||"",neighborhood:d.bairro||p.neighborhood,city:d.localidade||p.city,state:d.uf||p.state}));}}catch(e){}}} placeholder="00000-000"/></label>
-      <label className="wide">Rua e número<input value={form.street_address} onChange={e=>set("street_address",e.target.value)} placeholder="Ex.: Rua das Flores, 123 - casa 2"/></label>
-      <label>Cidade<input value={form.city} onChange={e=>set("city",e.target.value)}/></label>
-      <label>Estado<input value={form.state} onChange={e=>set("state",e.target.value)}/></label>
-      <label>Valor de venda (R$)<input type="text" inputMode="decimal" value={form.price} onChange={e=>set("price",e.target.value)} placeholder="Ex.: 2.200.000,00"/><small>Digite como preferir: 2200000 ou 2.200.000,00.</small></label>
-      <label>Área construída (m²)<input type="number" min="0" value={form.built_area} onChange={e=>set("built_area",e.target.value)}/></label>
-      <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)}/></label>
-      <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)}/></label>
-      <label>Vagas de garagem<input type="number" min="0" value={form.parking} onChange={e=>set("parking",e.target.value)}/></label>
-      <label className="wide">Diferenciais (separados por vírgula)<input value={form.features_text} onChange={e=>set("features_text",e.target.value)} placeholder="Piscina, energia solar..."/></label>
-      <label className="wide">Detalhes do imóvel<textarea rows="3" value={form.details} onChange={e=>set("details",e.target.value)} placeholder="Descreva os ambientes, acabamentos e outras características."/></label>
-      <label className="wide">Condições comerciais<textarea rows="3" value={form.commercial_conditions} onChange={e=>set("commercial_conditions",e.target.value)} placeholder="Parceria, divisão de entrada, financiamento bancário etc."/></label>
-      <label className="wide">Link da pasta do Google Drive<input type="url" value={form.drive_url} onChange={e=>set("drive_url",e.target.value)} placeholder="https://drive.google.com/..."/></label>
+      <label>Cidade<input value={form.city} onChange={e=>set("city",e.target.value)} placeholder="Ex.: Vespasiano"/></label>
+      <label>Valor de venda (R$)<input type="text" inputMode="decimal" value={form.price} onChange={e=>set("price",e.target.value)} placeholder="Ex.: 1.600.000,00"/><small>Você pode digitar 1600000 ou 1.600.000,00.</small></label>
+      <label>Área construída (m²)<input type="number" min="0" value={form.built_area} onChange={e=>set("built_area",e.target.value)} placeholder="Opcional"/></label>
+      <label className="wide">Diferenciais (separados por vírgula)<input value={form.features_text} onChange={e=>set("features_text",e.target.value)} placeholder="Piscina com borda infinita, energia solar..."/></label>
+      <label className="wide">Descrição do imóvel<textarea rows="4" value={form.details} onChange={e=>set("details",e.target.value)} placeholder="Conte os principais detalhes, acabamentos e comodidades."/></label>
+      <details className="advanced-fields wide">
+        <summary>Mais informações (opcional)</summary>
+        <div className="form-grid advanced-grid">
+          <label>CEP<input inputMode="numeric" maxLength="9" value={form.postal_code} onChange={e=>set("postal_code",e.target.value.replace(/[^0-9-]/g,"").slice(0,9))} placeholder="00000-000"/></label>
+          <label>Rua e número<input value={form.street_address} onChange={e=>set("street_address",e.target.value)} placeholder="Opcional"/></label>
+          <label>Estado<input value={form.state} onChange={e=>set("state",e.target.value)} placeholder="MG"/></label>
+          <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)} placeholder="Opcional"/></label>
+          <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)} placeholder="Opcional"/></label>
+          <label>Vagas de garagem<input type="number" min="0" value={form.parking} onChange={e=>set("parking",e.target.value)} placeholder="Opcional"/></label>
+          <label className="wide">Condições comerciais<textarea rows="2" value={form.commercial_conditions} onChange={e=>set("commercial_conditions",e.target.value)} placeholder="Preencha somente se houver alguma condição especial."/></label>
+          <label className="wide">Link da pasta do Google Drive<input type="url" value={form.drive_url} onChange={e=>set("drive_url",e.target.value)} placeholder="https://drive.google.com/..."/></label>
+        </div>
+      </details>
     </div>
     {notice && <div className="notice" role="alert">{notice}</div>}<div className="modal-actions"><button type="button" className="outline-btn" onClick={onClose}>Cancelar</button><button className="primary-btn" disabled={busy}>{busy ? "Salvando..." : "Salvar imóvel"}</button></div>
   </form></div>;
