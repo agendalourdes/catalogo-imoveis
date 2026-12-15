@@ -133,3 +133,8 @@ grant update (
   owner_info,
   status
 ) on public.properties to anon;
+
+-- Área total do lote, exibida no card junto da área construída.
+alter table public.properties add column if not exists lot_area numeric default 0;
+update public.properties set lot_area = coalesce(lot_area, 0);
+grant update (lot_area) on public.properties to anon;
