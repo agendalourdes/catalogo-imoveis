@@ -138,3 +138,4 @@ grant update (
 alter table public.properties add column if not exists lot_area numeric default 0;
 update public.properties set lot_area = coalesce(lot_area, 0);
 grant update (lot_area) on public.properties to anon;
+grant update (features) on public.properties to anon;
