@@ -16,7 +16,7 @@ const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabase
 const starter = {
   id: "demo-001", code: "001", title: "Casa no Villas Park 1", type: "Casa", street_address: "", postal_code: "",
   neighborhood: "Villas Park 1", city: "Vespasiano", state: "MG",
-  price: 1900000, built_area: 278, bedrooms: 3, bathrooms: 5, parking: 6,
+  price: 1900000, built_area: 278, lot_area: 0, bedrooms: 3, bathrooms: 5, parking: 6,
   features: ["Piscina", "Energia solar"], details: "",
   commercial_conditions: "", owner_info: "", drive_url: "", status: "active",
   image_url: "/casa-villas-park.webp", created_at: new Date().toISOString()
@@ -120,7 +120,7 @@ function App() {
       }
       const payload = {
         ...form, code: String(form.code || "").trim(), image_url, price: parsePriceInput(form.price),
-        built_area: Number(form.built_area || 0), bedrooms: Number(form.bedrooms || 0),
+        built_area: Number(form.built_area || 0), lot_area: Number(form.lot_area || 0), bedrooms: Number(form.bedrooms || 0),
         bathrooms: Number(form.bathrooms || 0), parking: Number(form.parking || 0),
         features: (form.features_text || "").split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
       };
@@ -151,6 +151,7 @@ function App() {
       const payload = {
         price: parsePriceInput(form.price),
         built_area: Number(form.built_area || 0),
+        lot_area: Number(form.lot_area || 0),
         bedrooms: Number(form.bedrooms || 0),
         bathrooms: Number(form.bathrooms || 0),
         parking: Number(form.parking || 0),
@@ -233,14 +234,14 @@ function App() {
         <section className="property-grid">
           {visible.map(item => <article className="property-card" key={item.id} onClick={() => setSelected(item)}>
             <div className="photo-wrap"><img src={item.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={item.title}/><span className="code">IMÓVEL {item.code}</span><span className={`status ${item.status}`}>{item.status === "active" ? "ATIVO" : "INATIVO"}</span></div>
-            <div className="property-info"><div className="type">{item.type || "Imóvel"}</div><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.neighborhood} • {item.city}/{item.state}</p><strong className="price">{money(item.price)}</strong><div className="mini-specs">{item.built_area > 0 && <span><Ruler size={14}/>{item.built_area} m²</span>}{item.bedrooms > 0 && <span><BedDouble size={14}/>{item.bedrooms} quartos</span>}{item.bathrooms > 0 && <span><Bath size={14}/>{item.bathrooms} banheiros</span>}{item.parking > 0 && <span><Car size={14}/>{item.parking} vagas</span>}</div><div className="card-foot"><span>Ver detalhes</span><ChevronRight size={17}/></div></div>
+            <div className="property-info"><div className="type">{item.type || "Imóvel"}</div><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.neighborhood} • {item.city}/{item.state}</p>{item.street_address && <p className="street">{item.street_address}</p>}<strong className="price">{money(item.price)}</strong><div className="mini-specs">{item.built_area > 0 && <span><Ruler size={14}/>{item.built_area} m²</span>}{item.lot_area > 0 && <span><Ruler size={14}/>{item.lot_area} m²</span>}</div><div className="card-foot"><span>Ver detalhes</span><ChevronRight size={17}/></div></div>
           </article>)}
           {!visible.length && <div className="empty"><Building2 size={34}/><b>Nenhum imóvel encontrado</b><span>Quando houver novos cadastros, eles aparecerão aqui.</span></div>}
         </section>
       </> : <section className="detail-page">
         <button className="back-link" onClick={() => setSelected(null)}>← Voltar aos imóveis</button>
         <div className="detail-hero"><img src={selected.image_url || "/placeholder.svg"} onError={e => e.currentTarget.src="/placeholder.svg"} alt={selected.title}/><div><span className="eyebrow">IMÓVEL {selected.code}</span><h2>{selected.title}</h2><p><MapPin size={16}/>{[selected.street_address, selected.neighborhood, `${selected.city}/${selected.state}`].filter(Boolean).join(" • ")}</p><strong>{money(selected.price)}</strong><span className={`status ${selected.status}`}>{selected.status === "active" ? "ATIVO" : "INATIVO"}</span></div></div>
-        <div className="detail-columns"><div className="detail-box"><h3>Características</h3><div className="spec-grid"><span><Ruler/>{selected.built_area || "—"} m² construídos</span><span><BedDouble/>{selected.bedrooms || "—"} quartos</span><span><Bath/>{selected.bathrooms || "—"} banheiros</span><span><Car/>{selected.parking || "—"} vagas</span></div><h3>Detalhes do imóvel</h3><p>{selected.details || "Nenhum detalhe adicional informado."}</p><h3>Condições comerciais</h3><p>{selected.commercial_conditions || "Condições comerciais não informadas."}</p><div className="feature-list">{(selected.features || []).map(f => <span key={f}>{f}</span>)}</div><details className="owner-details detail-owner"><summary>Dados do proprietário / parcerias</summary><p>{selected.owner_info || "Nenhuma informação cadastrada."}</p></details></div><aside className="detail-box side-box"><h3>Documentos e links</h3>{selected.drive_url ? <a className="drive-link" href={selected.drive_url} target="_blank" rel="noreferrer">Abrir pasta no Google Drive <ExternalLink size={15}/></a> : <p>Link do Drive ainda não cadastrado.</p>}<div className="quick-tools"><button className="outline-btn" onClick={() => setQuickEditing(selected)}><Pencil size={16}/> Editar informações</button></div>{isAdmin && <div className="admin-tools"><button className="outline-btn" onClick={() => setEditing(selected)}><Pencil size={16}/> Editar cadastro completo</button><button className="outline-btn" onClick={() => changeStatus(selected, selected.status === "active" ? "inactive" : "active")}>{selected.status === "active" ? "Mover para inativos" : "Reativar imóvel"}</button><button className="danger-btn" onClick={() => deleteItem(selected)}><Trash2 size={16}/> Excluir cadastro</button></div>}</aside></div>
+        <div className="detail-columns"><div className="detail-box"><h3>Características</h3><div className="spec-grid"><span><Ruler/>{selected.built_area || "—"} m² construídos</span><span><Ruler/>{selected.lot_area || "—"} m² de lote</span><span><BedDouble/>{selected.bedrooms || "—"} quartos</span><span><Bath/>{selected.bathrooms || "—"} banheiros</span><span><Car/>{selected.parking || "—"} vagas</span></div><h3>Detalhes do imóvel</h3><p>{selected.details || "Nenhum detalhe adicional informado."}</p><h3>Condições comerciais</h3><p>{selected.commercial_conditions || "Condições comerciais não informadas."}</p><div className="feature-list">{(selected.features || []).map(f => <span key={f}>{f}</span>)}</div><details className="owner-details detail-owner"><summary>Dados do proprietário / parcerias</summary><p>{selected.owner_info || "Nenhuma informação cadastrada."}</p></details></div><aside className="detail-box side-box"><h3>Documentos e links</h3>{selected.drive_url ? <a className="drive-link" href={selected.drive_url} target="_blank" rel="noreferrer">Abrir pasta no Google Drive <ExternalLink size={15}/></a> : <p>Link do Drive ainda não cadastrado.</p>}<div className="quick-tools"><button className="outline-btn" onClick={() => setQuickEditing(selected)}><Pencil size={16}/> Editar informações</button></div>{isAdmin && <div className="admin-tools"><button className="outline-btn" onClick={() => setEditing(selected)}><Pencil size={16}/> Editar cadastro completo</button><button className="outline-btn" onClick={() => changeStatus(selected, selected.status === "active" ? "inactive" : "active")}>{selected.status === "active" ? "Mover para inativos" : "Reativar imóvel"}</button><button className="danger-btn" onClick={() => deleteItem(selected)}><Trash2 size={16}/> Excluir cadastro</button></div>}</aside></div>
       </section>}
       <footer><strong>IMÓVEIS AZEVEDO</strong><span>•</span> Excelência em cada escolha</footer>
     </main>
@@ -258,7 +259,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
     id: initial.id || null, code: initial.code || "", title: initial.title || "",
     type: initial.type || "Casa", street_address: initial.street_address || "", postal_code: initial.postal_code || "", neighborhood: initial.neighborhood || "",
     city: initial.city || "", state: "MG", price: initial.price ? money(initial.price).replace(/^R\$\s?/, "") : "",
-    built_area: initial.built_area || "", bedrooms: initial.bedrooms || "",
+    built_area: initial.built_area || "", lot_area: initial.lot_area || "", bedrooms: initial.bedrooms || "",
     bathrooms: initial.bathrooms || "", parking: initial.parking || "",
     status: initial.status || "active", details: initial.details || "",
     commercial_conditions: initial.commercial_conditions || "", owner_info: initial.owner_info || "", drive_url: initial.drive_url || "",
@@ -302,7 +303,7 @@ function PropertyForm({ initial, busy, notice, onClose, onSave }) {
       <label>Condomínio / bairro<input value={form.neighborhood} onChange={e=>set("neighborhood",e.target.value)} placeholder="Ex.: Serra Morena"/></label>
       <label>Situação<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label>
       <label>Valor de venda (R$)<input type="text" inputMode="decimal" value={form.price} onChange={e=>set("price",e.target.value)} placeholder="Ex.: 1.600.000,00"/></label>
-      <label>Área construída (m²)<input type="number" min="0" value={form.built_area} onChange={e=>set("built_area",e.target.value)} placeholder="Opcional"/></label>
+      <label>Área construída (m²)<input type="number" min="0" value={form.built_area} onChange={e=>set("built_area",e.target.value)} placeholder="Opcional"/></label><label>Área total do lote (m²)<input type="number" min="0" value={form.lot_area} onChange={e=>set("lot_area",e.target.value)} placeholder="Opcional"/></label>
       <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)} placeholder="Opcional"/></label>
       <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)} placeholder="Opcional"/></label>
       <label>Vagas de garagem<input type="number" min="0" value={form.parking} onChange={e=>set("parking",e.target.value)} placeholder="Opcional"/></label>
@@ -331,6 +332,7 @@ function QuickEditForm({ initial, busy, notice, onClose, onSave }) {
     id: initial.id,
     price: initial.price ? money(initial.price).replace(/^R\$\s?/, "") : "",
     built_area: initial.built_area || "",
+    lot_area: initial.lot_area || "",
     bedrooms: initial.bedrooms || "",
     bathrooms: initial.bathrooms || "",
     parking: initial.parking || "",
@@ -349,7 +351,7 @@ function QuickEditForm({ initial, busy, notice, onClose, onSave }) {
     <div className="form-grid">
       <label>Valor de venda (R$)<input type="text" inputMode="decimal" value={form.price} onChange={e=>set("price",e.target.value)} placeholder="Ex.: 1.600.000,00"/></label>
       <label>Situação<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label>
-      <label>Área construída (m²)<input type="number" min="0" step="any" value={form.built_area} onChange={e=>set("built_area",e.target.value)}/></label>
+      <label>Área construída (m²)<input type="number" min="0" step="any" value={form.built_area} onChange={e=>set("built_area",e.target.value)}/></label><label>Área total do lote (m²)<input type="number" min="0" step="any" value={form.lot_area} onChange={e=>set("lot_area",e.target.value)}/></label>
       <label>Quartos<input type="number" min="0" value={form.bedrooms} onChange={e=>set("bedrooms",e.target.value)}/></label>
       <label>Banheiros<input type="number" min="0" value={form.bathrooms} onChange={e=>set("bathrooms",e.target.value)}/></label>
       <label>Vagas<input type="number" min="0" value={form.parking} onChange={e=>set("parking",e.target.value)}/></label>
